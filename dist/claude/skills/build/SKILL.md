@@ -27,17 +27,19 @@ test, and it fails before any fix exists.
 
 Keep **Evidence:** under `## Build notes` current. It's your notes on disk: a compacted or
 resumed build continues from it, and handoff summarizes it. One terse line each: gate results
-(counts + command), `ACn → met | gap`, review findings (`id · clear|judgment [· stop] ·
-file:line · what → fixed | escalated | disputed`, with options when not fixed), deviations,
-docs touched + why, and anything unverified, `TBD`, or mixed.
+(counts + command), `red:` runs, `ACn → met | gap`, review findings (`id · clear|judgment [·
+stop] · file:line · what → fixed | escalated | disputed`, with options when not fixed),
+deviations, docs touched + why, and anything unverified, `TBD`, or mixed. Gate, `red:`, and
+`ACn` lines end with a claim label (`refs/verification.md`).
 
 **Pre-existing changes:** preserve earlier edits during implementation and docs. A listed
 pre-existing file you also change is mixed: record it in **Evidence**; it's wholly in scope.
 Other listed pre-existing files stay outside review and the trail's commit scope.
 
 ## 2. Implement
-Work tasks yourself in order, one at a time; cover every listed behavior with tests, TDD where
-practical. Run each task's gate before moving on; only after it is green, stamp
+Work tasks yourself in order, one at a time; cover every listed behavior with tests. Write tests
+first for new behavior: each new test fails on its assertion before the code exists (red first, in
+`refs/verification.md`). Run each task's gate before moving on; only after it is green, stamp
 `trail.mjs task-done <brief.md> <Tid>`. Verify per `refs/verification.md` and record **Evidence**.
 - Keep changes surgical; don't touch unrelated code. Comments explain *why*, not what code or
   config already says.

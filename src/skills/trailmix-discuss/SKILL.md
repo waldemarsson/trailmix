@@ -1,7 +1,8 @@
 ---
 name: trailmix-discuss
-description: Waypoint 1 — research first, then clear every question and uncertainty with the human
-  in batched clarify rounds, and write brief.md. Ends at the trail's only pre-build checkpoint.
+description: Waypoint 1 — research first, settle source-backed questions as listed assumptions,
+  clear the rest with the human in batched clarify rounds, and write brief.md. Ends at the trail's
+  only pre-build checkpoint.
   Use once trailmix-trailhead has routed work into a trail — not as the entry point for a raw
   request (that's the router).
 ---
@@ -28,6 +29,12 @@ affected code is already in your context and you can cite `file:line` for everyt
 questions depend on; **Context** still lists those files.
 
 ## 2. Clarify, in batched rounds
+**Assume, don't ask, only when all hold:** the answer has a cited source (`file:line`, a doc,
+or an existing convention research found), it's cheap to reverse, it doesn't change goal or
+scope, and it isn't escalate-class per `trailmix-build`'s **Decision rights**. Your own
+confidence never qualifies. Each becomes an `A1 · choice · source` line under the brief's
+**Assumed:**; the digest lists them. Nothing left to ask → no round.
+
 Ask one numbered list per round. Each question gets a **recommended default** and a one-line why:
 
 ```
@@ -73,20 +80,23 @@ close is a question for the human.
 ## 4. Challenge the brief
 Before the digest, dispatch `trailmix-reviewer` (read-only) in **brief mode** with the brief's
 path. It hunts for what's missing: callers and states the brief ignores, migration and rollback,
-failure modes, unproven acceptance criteria, decisions that contradict each other. Settle what
+failure modes, unproven acceptance criteria, decisions that contradict each other, and **Assumed**
+items without a real source or that are escalate-class (those become questions). Settle what
 research can; turn the rest into one more clarify round, then update the brief. Skip it for a
 brief small enough that the challenge would cost more than the build.
 
 ## Checkpoint — the digest
-Don't ask the human to read the brief, so the digest must not hide anything consequential. Show
-it in chat, aiming for about 5 bullets. It **must** include every irreversible, security, data,
-architecture, and public-contract decision, and every consequential default you took; group
-related ones rather than dropping any. Then key assumptions, what's out of scope, and the
-riskiest part. Then the git lines below, then the brief's path. One sign-off. On approval, in
+Don't ask the human to read the brief, so the digest must not hide anything consequential. Show it
+in chat, aiming for about 5 bullets. It **must** include every irreversible, security, data,
+architecture, and public-contract decision, and every consequential default you took; group related
+ones rather than dropping any. Then what's out of scope and the riskiest part. Then an **Assumed
+(override any)** block outside that bullet count: every `A` item, one line each, so the human can
+answer `A2: no, …`. Then the git lines below, then the brief's path. One sign-off. On approval, in
 order: list any **Pre-existing changes** in the brief, run `trail.mjs approve <brief.md>`, create
-and record the branch, start build. On correction, update the brief and show the digest again.
-If no round asked the preference question, ask it on the sign-off line; record any preferences
-under **Decisions** and show the digest again.
+and record the branch, start build. On correction, update the brief and show the digest again; a
+correction that opens new unknowns gets a clarify round first. If no round asked the preference
+question, ask it on the sign-off line; record any preferences under **Decisions** and show the
+digest again.
 
 **Git lines** (not a git repo: skip every git step and say so). Default branch = `origin/HEAD`,
 else `main`/`master` if present, else the current branch.
@@ -99,8 +109,8 @@ else `main`/`master` if present, else the current branch.
   either yourself. If the human proceeds, those files go under the brief's **Pre-existing
   changes** (sign-off order above); build treats them as out of scope.
 
-If the human pre-authorized ("go ahead once it's clear") and the last round left nothing open,
-show the digest, approve the brief, create the proposed branch, and go straight to
-`trailmix-build` without pausing — but a dirty tree still stops for an answer. Pre-authorization
+If the human pre-authorized ("go ahead once it's clear") and nothing is left open (**Assumed** items
+count as settled), show the digest, approve the brief, create the proposed branch, and go straight
+to `trailmix-build` without pausing — but a dirty tree still stops for an answer. Pre-authorization
 skips the pause, never the questions — except an unasked preference question, which counts as
 `none`.
