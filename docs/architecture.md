@@ -130,20 +130,23 @@ Artifacts live in the target project at: `.trailmix/trail/<feature-slug>/`.
 | # | Waypoint (skill) | Does | Subagent / model tier | Human | Artifact |
 |---|---|---|---|---|---|
 | 0 | **trailmix-trailhead** | Detect "we're building something", size it, name the slug, route; resume/status | main | — | — |
-| 1 | **trailmix-discuss** | Parallel research first, then batched numbered clarify rounds (each question with a recommended default) until nothing that changes behavior, scope, or a contract is open | **trailmix-explorer** (cheap), in parallel | answers rounds; signs off on a short digest in chat that lists every consequential decision | `brief.md` |
+| 1 | **trailmix-discuss** | Parallel research first, then batched numbered clarify rounds (each question with a recommended default) until nothing that changes behavior, scope, or a contract is open | **trailmix-explorer** (cheap), in parallel | answers rounds; signs off on a short digest in chat that lists every consequential decision and every assumption | `brief.md` |
 | 2 | **trailmix-build** | Autonomous: plan tasks into the brief's `## Build notes`, implement TDD, self-review, fix, update docs — all inline except review | main; **trailmix-reviewer** (read-only) | none, unless blocked | code + tests + docs (git diff) |
 | 3 | **trailmix-handoff** | Write the report, surface it in chat, run the follow-up loop until accepted | main; **trailmix-reviewer** for delta re-review | reviews the diff, picks follow-ups, accepts | `report.md` |
 
 The skills are the spec; this section records why they're shaped this way. Read the skill for
 the rules.
 
-**Discuss** carries the most weight because build is autonomous: anything left open becomes a
-guess, and a wrong guess costs a rebuild. So research runs first (never ask what code can
-answer), clarify rounds batch questions with recommended defaults so the human can answer in one
-line, and the reviewer challenges the brief in read-only brief mode before sign-off. The
-checkpoint is a short chat digest, not a document read, so it must surface every consequential
-decision. Git setup (branch, dirty tree) is settled at the same checkpoint so build never has to
-pause for it; trailmix never stashes or commits on its own.
+**Discuss** carries the most weight because build is autonomous: anything left open becomes a guess,
+and a wrong guess costs a rebuild. So research runs first (never ask what code can answer), clarify
+rounds batch questions with recommended defaults so the human can answer in one line, and the
+reviewer challenges the brief in read-only brief mode before sign-off. A question with a cited
+source, a cheap reversal, and no escalate-class reach isn't asked: it becomes a listed **Assumed**
+item the digest shows for override. The guard is structural (source required, escalate-class
+excluded, brief mode audits the list), never self-rated confidence, because a round trip saved isn't
+worth a wrong guess. The checkpoint is a short chat digest, not a document read, so it must surface
+every consequential decision. Git setup (branch, dirty tree) is settled at the same checkpoint so
+build never has to pause for it; trailmix never stashes or commits on its own.
 
 **Build** runs without the human. Planning appends to the brief (no separate plan artifact, no
 re-approval). The model that writes the plan carries it out: build implements, fixes findings,
@@ -151,13 +154,19 @@ and writes docs in its own loop, so nothing is lost in plan→executor or
 reviewer→orchestrator→implementer handoffs ([when to fold subagents into the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)).
 Implementation therefore runs on the session's model, not a pinned one. The implementer and
 documenter agents were folded in; the documenter's input was just the brief and the diff. Build
-keeps its notes in an **Evidence** entry in the brief's build notes, which survives compaction
-and resume; the report summarizes it. Self-review findings are auto-fixed while fixes converge,
-with a hard round ceiling; what needs judgment, or a finding build disputes about its own code,
-goes to the human via the report. A default **decision-rights** contract (decide
-reversible, internal things; escalate contracts, dependencies, data, security, deploy) replaces
-per-decision pauses; a brief's **Autonomy** line overrides it. The only pause is stop-and-ask
-for a real blocker. The round ceiling is a first guess, to tune.
+keeps its notes in an **Evidence** entry in the brief's build notes, which survives compaction and
+resume; the report summarizes it. Gate, red, and AC lines carry a claim label (`measured`,
+`inferred`, `unverified`) so the report states only what was run after the last code change as fact;
+a non-measured AC is registered as a finding, so it can't be accepted unseen. Tests for new behavior
+are written first and must fail on their assertion before the code exists, and review flags tests
+that can't fail; together they keep vacuous tests out. Code is never reverted to get a red run. This
+stays prose: `trail.mjs` records no gate runs, because nothing yet shows build misreporting a pass.
+Self-review findings are auto-fixed while fixes converge, with a hard round ceiling; what needs
+judgment, or a finding build disputes about its own code, goes to the human via the report. A
+default **decision-rights** contract (decide reversible, internal things; escalate contracts,
+dependencies, data, security, deploy) replaces per-decision pauses; a brief's **Autonomy** line
+overrides it. The only pause is stop-and-ask for a real blocker. The round ceiling is a first guess,
+to tune.
 
 **Compaction.** A long build fills the main context and the host compacts it. Task progress
 (`task-done` stamps) and **Evidence** are on disk, so the loop continues from the brief. GHCP

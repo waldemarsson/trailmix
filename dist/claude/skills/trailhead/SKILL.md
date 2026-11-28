@@ -40,7 +40,7 @@ Pull each waypoint skill when you reach it — don't preload them all.
 
 | Waypoint | Skill | Human | Output |
 |---|---|---|---|
-| Discuss | `discuss` | answers clarify rounds, signs off on the digest | `brief.md` |
+| Discuss | `discuss` | answers clarify rounds, signs off on the digest and its assumptions | `brief.md` |
 | Build | `build` | nothing, unless the agent hits a blocker | code, tests, docs |
 | Handoff | `handoff` | reviews the result, picks follow-ups, accepts | `report.md` |
 

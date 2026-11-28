@@ -6,6 +6,9 @@
 the human's implementation preferences (`class named RateLimiter`, `fix stays in auth/session.ts`).
 - ...
 
+**Assumed:** source-backed, reversible, not escalate-class; listed in the digest for override.
+- A1 · choice · source (`file:line`, doc, or convention)
+
 **Design:** the approach, and the trade-offs behind it when there was a real choice. No file or
 task plan; that's build's.
 
@@ -43,5 +46,10 @@ files changed before this trail; build leaves them out of scope.
 
 **Tasks:**
 - T1: deliverable · contract it exposes (if any) · behaviors to test · gate command
+
+**Evidence:** one line each; gate, `red:`, and `ACn` lines end `· measured | inferred | unverified`.
+- `npm test` → 46/46 passed · measured
+- red: `"rejects empty input"` → failed (`npm test -- -t empty`) · measured
+- AC1 → met · measured
 
 **Amendments:** dated one-liners when a mid-build stop-and-ask changed a decision.

@@ -14,7 +14,7 @@ runs on its own. No rigid gates.
 
 | Waypoint | What happens | You |
 |---|---|---|
-| **Discuss** | Researches the code (and web) in parallel, then asks batched, numbered clarify questions — each with a recommended default — until nothing is open. → `brief.md` | answer rounds (`defaults, except 2: yes`); sign off on a short digest that lists every consequential decision, plus the branch to work on (and a dirty-tree flag) |
+| **Discuss** | Researches the code (and web) in parallel, settles what it can source as listed assumptions, then asks the rest in batched, numbered clarify questions — each with a recommended default — until nothing is open. → `brief.md` | answer rounds (`defaults, except 2: yes`); sign off on a short digest that lists every consequential decision and every assumption (override any: `A2: no`), plus the branch to work on (and a dirty-tree flag) |
 | **Build** | Plans tasks, implements TDD-style, self-reviews, auto-fixes clear in-scope findings while fixes converge (≤4 rounds), updates docs. Posts one progress line per milestone; stops only for real blockers. | nothing, unless asked a blocker question |
 | **Handoff** | Verdict, what needs your call, how to try it, AC → proof, deviations. Fixes follow-ups until you accept. → `report.md` | review the diff, pick follow-ups, accept; then opt in (default no) to commit, push, and a draft PR |
 

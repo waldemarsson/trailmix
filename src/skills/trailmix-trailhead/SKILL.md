@@ -42,7 +42,7 @@ Pull each waypoint skill when you reach it — don't preload them all.
 
 | Waypoint | Skill | Human | Output |
 |---|---|---|---|
-| Discuss | `trailmix-discuss` | answers clarify rounds, signs off on the digest | `brief.md` |
+| Discuss | `trailmix-discuss` | answers clarify rounds, signs off on the digest and its assumptions | `brief.md` |
 | Build | `trailmix-build` | nothing, unless the agent hits a blocker | code, tests, docs |
 | Handoff | `trailmix-handoff` | reviews the result, picks follow-ups, accepts | `report.md` |
 

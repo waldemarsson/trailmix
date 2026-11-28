@@ -11,8 +11,12 @@ The exact commands or steps that exercise the change by hand.
 1. ...
 
 ## Acceptance criteria → proof
-- AC1 → test `"rejects empty input"` (`src/foo.test.ts`); `npm test` → 46/46 passed
-- AC2 → manual: step 2 above
+- AC1 → test `"rejects empty input"` (`src/foo.test.ts`); `npm test` → 46/46 passed · measured
+- AC2 → manual: step 2 above · unverified
+
+## Unverified
+Claims not `measured`: what, why it wasn't run, and how to check it. Each AC here is registered.
+- AC2 · unverified — needs a browser; check with step 2 above
 
 ## Changes
 - `path` — what changed, one line (`mixed` if it had pre-existing changes)

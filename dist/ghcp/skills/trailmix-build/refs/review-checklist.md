@@ -18,6 +18,9 @@ categorize findings by real severity and give each a stable id (H1 / M2 / L3…)
 - **Architecture** — sound design, scalability/performance, integrates cleanly.
 - **Security** — input validation, secrets, injection, authz.
 - **Testing** — tests verify real behavior (not just mocks), edge cases covered, all passing.
+  Tests in the diff that can't fail, duplicate an existing test, assert a mock or the framework
+  instead of behavior, or exist only for coverage are findings (usually MEDIUM · clear; fix:
+  delete or rewrite). Useless pre-existing tests: mention, never delete.
 - **Style & formatting** — naming, readability, lint/format consistency.
 - **Production readiness** — backward compatibility, migrations, no obvious bugs.
 

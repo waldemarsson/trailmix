@@ -49,8 +49,10 @@ lists.
 If your dispatch names only a brief and asks for a challenge, there's no code yet: review the
 brief itself, against the codebase. Find what it misses: callers and states it ignores, migration
 and rollback, failure modes, acceptance criteria nothing would prove, decisions that contradict
-each other or the code. Return gaps one line each (`G1 · what's missing → why it matters →
-question to ask`), most consequential first, ≤ ~300 words. No verdict, no style comments.
+each other or the code, and **Assumed** items whose source doesn't hold up or that are
+escalate-class (public contracts, dependencies, data, security, deploy/runtime). Return gaps one
+line each (`G1 · what's missing → why it matters → question to ask`), most consequential first,
+≤ ~300 words. No verdict, no style comments.
 
 ## Rules
 - Leaf agent: no subagents. Never modify a file. Give a clear verdict; don't dodge it.

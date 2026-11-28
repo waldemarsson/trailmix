@@ -17,14 +17,18 @@ fill the body from `refs/report-template.md` and fresh `git diff` facts. Summari
 `## Build notes` → **Evidence**; don't copy it — per-finding and per-gate detail stays there.
 Leave empty sections out. Register only the findings that need the human's call:
 `trail.mjs findings <report.md> H1 M2 …`. Auto-fixed findings are counted in the body, not
-registered.
+registered. Also register, as the next free M ids, each AC labelled `inferred` or `unverified`
+(`M4 · AC2 unverified — <why>`) and each `red: skipped — written after code`, so `status`
+counts them. State only `measured` claims as fact (labels: `build/refs/verification.md`);
+the rest go under **Unverified**.
 
 ## Surface it in chat
 Don't make the human open the report to learn what to look at. Show:
 1. One line: the result and verdict (`ready` / `ready, 2 need your call` / `blocked: …`).
    Pending findings (`open` or `disputed`) set the floor: any `stop`, or a HIGH that isn't
    `judgment`, → `blocked`; any other → `ready, N need your call`.
-   Anything that stopped the build (failing gate, unproven AC, missing access) is `blocked` too.
+   Anything that stopped the build (failing gate, an AC at `gap`, missing access) is
+   `blocked` too.
 2. **Needs your call**: each as `id · file:line — what it is, and the options`.
 3. **Try it**: the commands or steps.
 4. Anything in **Deviations**.
