@@ -45,8 +45,9 @@ Don't make the human open the report to learn what to look at. Show:
 The human reviews the diff and replies with findings to fix (`H1, M2`), new change requests, or
 acceptance.
 - **Fixes and changes:** apply exactly those yourself per build §2–§3 (craft, scope,
-  verification, delta re-review). Stamp each finding: `trail.mjs finding <report.md> <id> fixed`
-  once the re-review confirms it held (a LOW: once the brief's gate commands pass), `wont-fix`
+  verification, re-review). Stamp each finding: `trail.mjs finding <report.md> <id> fixed` once
+  it counts per build §3 (its delta re-review held; for a LOW or a MEDIUM fixed within its
+  flagged lines, the brief's gate commands pass), `wont-fix`
   when declined, `disputed` only alongside sending it back as **needs your call** with a
   technical reason. Register any new finding (from re-review or the human) with
   `trail.mjs findings <report.md> <id>`; existing ids keep their state. Update the brief's

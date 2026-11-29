@@ -22,7 +22,7 @@ Both CLIs share enough primitives that the methodology can be authored once:
 |---|---|---|---|
 | **Skills** (`SKILL.md`, open standard) | `skills/` (plugin root, auto-namespaced) | `skills/` (plugin root, flat) | author once, ship to both |
 | Custom agents | `agents/*.md` | `agents/*.agent.md` | generate per platform |
-| Per-agent model + effort | alias (`sonnet/haiku…`) + `effort` | ordered model fallback list + `reasoning-effort` | map per agent name |
+| Per-agent model + effort | alias (`sonnet/haiku…`) + `effort` | ordered model fallback list, or none (picked at dispatch) + `reasoning-effort` | map per agent name |
 | Tool names | `Read/Edit/Grep/Bash…` | `read/edit/search/execute…` (aliases) | map from neutral alias |
 | Skill preload in agents | `skills:` (plugin-scoped `trailmix:gorp`) | `skills:` (`trailmix-gorp`) | from neutral agent `skills` |
 | JIT skill loading | yes | yes | core of the token strategy |
@@ -162,7 +162,12 @@ are written first and must fail on their assertion before the code exists, and r
 that can't fail; together they keep vacuous tests out. Code is never reverted to get a red run. This
 stays prose: `trail.mjs` records no gate runs, because nothing yet shows build misreporting a pass.
 Self-review findings are auto-fixed while fixes converge, with a hard round ceiling; what needs
-judgment, or a finding build disputes about its own code, goes to the human via the report. A
+judgment, or a finding build disputes about its own code, goes to the human via the report. Each
+finding has a kind (Defect, Question, Suggestion) beside its severity: a Question is checked
+before anything changes, and dropped only with a `file:line` or a run as proof, so a plausible but
+wrong finding costs a lookup, not a fix. A delta re-review runs only where a fix could have broken
+something (HIGH, `stop`, or a MEDIUM fix beyond its flagged lines); first passes find the real
+problems, and confirming a one-line fix costs a pass for little return. A
 default **decision-rights** contract (decide reversible, internal things; escalate contracts,
 dependencies, data, security, deploy) replaces per-decision pauses; a brief's **Autonomy** line
 overrides it. The only pause is stop-and-ask for a real blocker. The round ceiling is a first guess,
@@ -208,7 +213,14 @@ Dispatch a subagent only when its work is split by context: independent research
 parallel (explorer) or fresh-context verification (reviewer). Everything else stays in the main
 loop; add an agent back only when a measured run shows the single loop degrading.
 
-Models and effort per agent: `build/maps/models.json`.
+Models and effort per agent: `build/maps/models.json`. On GHCP the reviewer has no pinned model:
+discuss picks one per trail from a vendor other than the orchestrator's, records it in the brief's
+**Reviewer model** line, and every reviewer dispatch passes it as the `task` tool's `model`
+(undocumented, observed on Copilot CLI v1.0.83). Review on another vendor catches blind spots the
+implementer's own model shares; keeping the choice in the brief makes it visible at sign-off and
+stable across resume. A model the account can't use falls back silently to the session's, so the
+report names the requested model, never a served one. CC offers only Claude models, so its
+reviewer stays `opus`.
 
 Every agent preloads `trailmix-gorp` (`skills:`), so the return contract is in context from the
 first turn. The reviewer's read-only stays prompt discipline: CC documents no command-level
@@ -216,7 +228,8 @@ allowlist for an agent's `tools` (a specifier in `disallowedTools` removes the w
 GHCP agent `tools` take no patterns.
 
 Tier words in waypoint prose ("cheap") describe *intent*;
-`models.json` pins what each agent actually gets, keyed by agent name — adjust per account.
+`models.json` pins what each agent gets, keyed by agent name — adjust per account. An agent with
+no entry for a platform gets no `model:` line there; an unknown key fails the build.
 
 Neutral agent spec (example shape — model comes from `models.json`, not frontmatter):
 
@@ -290,8 +303,8 @@ subset (`name`, `description`, `allowed-tools`); there are no per-platform front
 `refs/` copied as-is (JIT).
 
 **Agents:** neutral yaml → CC `<n>.md` and GHCP `<n>.agent.md`, mapping agent name→model +
-effort (`build/maps/models.json` — CC alias + `effort`; GHCP ordered fallback list +
-`reasoning-effort`; see the §5 table), neutral tools→platform tools, and neutral `skills`
+effort (`build/maps/models.json` — CC alias + `effort`; GHCP ordered fallback list, or none (picked
+at dispatch), + `reasoning-effort`; see §5), neutral tools→platform tools, and neutral `skills`
 → preloaded skills (CC plugin-scoped `trailmix:<skill>`).
 
 **Platform-only prose:** `<!-- only:claude -->` / `<!-- only:ghcp -->` … `<!-- /only -->`
@@ -341,7 +354,7 @@ runtime's imports.
 | JIT loading | tiny `SKILL.md`; detail in `refs/*.md` loaded only when the skill needs it |
 | Subagents by context only | parallel research and fresh-context review run in subagents; implementation, fixes, and docs stay in the main loop |
 | Disk over chat | artifacts (`brief.md`, `report.md`) written to `.trailmix/…`; chat gets only the digest and the handoff summary |
-| Cheap-model routing | explorer (read/summarize/websearch) on a cheap model; the rest pinned per agent in `build/maps/models.json` |
+| Cheap-model routing | explorer (read/summarize/websearch) on a cheap model; the reviewer on Claude Code pinned in `build/maps/models.json`, on GHCP picked per trail |
 | Evidence not logs | GORP: counts + exact commands + one-line findings, hard word caps |
 | Terse + lean defaults | always-on style skills with safety carve-outs |
 | Tool-def deferral | rely on each CLI's native deferred tool loading when >~30 tools |

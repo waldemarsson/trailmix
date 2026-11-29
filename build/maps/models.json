@@ -1,5 +1,5 @@
 {
-  "_comment": "Neutral agent name -> platform model + reasoning effort. CC takes one alias (haiku | sonnet | opus, resolving to the current model of that family) or a full model ID. GHCP takes an ordered fallback list: names get retired and plans gate access, so the first one available to the account wins; keep a cross-vendor fallback. effort -> CC `effort`, GHCP `reasoning-effort` (low | medium | high | xhigh | max; a level the model lacks is ignored).",
+  "_comment": "Neutral agent name -> platform model + reasoning effort. CC takes one alias (haiku | sonnet | opus, resolving to the current model of that family) or a full model ID. GHCP takes an ordered fallback list: names get retired and plans gate access, so the first one available to the account wins; keep a cross-vendor fallback. No ghcp entry → no `model:` line: the orchestrator passes one at dispatch (the reviewer's is picked per trail in the brief). effort -> CC `effort`, GHCP `reasoning-effort` (low | medium | high | xhigh | max; a level the model lacks is ignored).",
   "trailmix-explorer":    { "claude": "haiku",  "ghcp": ["gpt-6-luna", "gpt-5.6-luna", "claude-haiku-4.5"],  "effort": "high" },
-  "trailmix-reviewer":    { "claude": "opus",   "ghcp": ["claude-opus-5.5", "claude-opus-5", "gpt-6.1-sol", "gpt-6-sol"],   "effort": "high" }
+  "trailmix-reviewer":    { "claude": "opus",   "effort": "high" }
 }

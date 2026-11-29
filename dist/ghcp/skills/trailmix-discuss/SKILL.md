@@ -50,6 +50,13 @@ to ask, skip the round; the question waits for a later round or the digest. Run 
 whenever the answers open new unknowns. Stop only when nothing that changes behavior, scope, or
 a public contract is still open.
 
+The first round also asks the reviewer's model, from a vendor other than yours (per your system
+prompt): on Claude → `gemini-4-argon`; on Gemini or GPT → `claude-opus-5.5`. E.g. `Reviewer
+model: gemini-4-argon? (default — you're on Claude)`. Unsure of your vendor → no default. Record
+it as the brief's `**Reviewer model:**` line. No round → it moves to the digest, and the
+challenge (§4) uses the default; with no default either, ask it on the sign-off line and dispatch
+the challenge without `model`.
+
 Cover goal, scope in/out, constraints, the design approach (and its trade-offs when there's a
 real choice), and how success is proven. Then sweep the edge cases deliberately, not just the
 ones that come to mind:
@@ -79,6 +86,8 @@ failure modes, unproven acceptance criteria, decisions that contradict each othe
 items without a real source or that are escalate-class (those become questions). Settle what
 research can; turn the rest into one more clarify round, then update the brief. Skip it for a
 brief small enough that the challenge would cost more than the build.
+
+Pass the brief's **Reviewer model** as the dispatch `model`.
 
 ## Checkpoint — the digest
 Don't ask the human to read the brief, so the digest must not hide anything consequential. Show it
