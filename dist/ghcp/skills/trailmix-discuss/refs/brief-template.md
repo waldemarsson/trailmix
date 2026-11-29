@@ -25,6 +25,8 @@ naming/copy rules, platform/runtime limits).
 **Autonomy:** only when the human's wishes differ from build's default decision rights, e.g.
 `may add dev dependencies` or `ask before any schema change`.
 
+**Reviewer model:** the model id every reviewer dispatch passes (discuss §2), e.g. `gemini-4-argon`.
+
 **Acceptance criteria:**
 - [ ] AC1: testable criterion
 - [ ] AC2: testable criterion

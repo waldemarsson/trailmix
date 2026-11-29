@@ -19,6 +19,8 @@ preferences.
 **Assumed:** source-backed, reversible, not escalate-class; listed in the digest for override.
 - A1 · choice · source
 
+**Reviewer model:** the model id every reviewer dispatch passes (discuss §2), e.g. `gemini-4-argon`.
+
 **Out of scope:** what this fix deliberately doesn't touch (adjacent cleanups, refactors).
 
 **Edge cases:** neighbouring inputs/states the fix must not break, and variants of the bug.

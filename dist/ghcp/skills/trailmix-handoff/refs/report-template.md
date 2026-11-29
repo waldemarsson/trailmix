@@ -26,8 +26,15 @@ Calls build made on its own, and amendments. One line each, with the reason.
 - ...
 
 ## Self-review
-One line of counts (`5 findings: 4 fixed in 1 round, 1 needs your call`); per-finding detail
-stays in the brief's **Evidence**. Name a fixed `stop` finding.
+One line of counts (`5 findings: 3 fixed in 1 round, 1 dropped, 1 needs your call`); per-finding
+detail stays in the brief's **Evidence**. Name a fixed `stop` finding.
+
+When the brief names a **Reviewer model**, name it as requested (`reviewer: gemini-4-argon,
+requested`); the served model can't be confirmed.
+
+## Suggestions & pre-existing
+Listed Suggestions (`id · file:line — what`) and issues the change didn't cause (`file:line —
+what`). Nothing here was changed.
 
 ## Docs
 Files changed with a one-line reason each, or `none — nothing had weight`. Include any agent-retro line.

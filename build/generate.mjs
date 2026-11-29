@@ -86,11 +86,18 @@ function mapTools(neutral, platform) {
 // read-only by its tools; the reviewer needs shell for `git diff`, so its read-only is prompt
 // discipline in the agent body.
 // Model + effort come from models.json. GHCP's `model` may be an ordered fallback list; CC's is
-// one alias. `skills` preloads full skill content into the agent at startup — CC resolves plugin
-// skills by their namespaced name (`trailmix:gorp`), GHCP by the plain folder name.
+// one alias. A platform with no entry gets no `model:` line: the GHCP reviewer's model is picked
+// per trail and passed at dispatch. `skills` preloads full skill content into the agent at
+// startup — CC resolves plugin skills by their namespaced name (`trailmix:gorp`), GHCP by the
+// plain folder name.
 function renderAgent(data, body, platform, neutralName) {
   const m = models[neutralName];
   if (!m) throw new Error(`no model mapping for agent: ${neutralName}`);
+  // A typo'd key would silently drop a model, so only known keys pass.
+  const bad = Object.keys(m).filter((k) => !(k in PLATFORMS) && k !== "effort");
+  if (bad.length) throw new Error(`models.json ${neutralName}: unknown key ${bad.join(", ")}`);
+  if (!m.claude) throw new Error(`models.json ${neutralName}: missing claude model`);
+  if (Array.isArray(m.ghcp) && !m.ghcp.length) throw new Error(`models.json ${neutralName}: empty ghcp list (omit the key instead)`);
   const model = Array.isArray(m[platform]) ? `[${m[platform].join(", ")}]` : m[platform];
   const mapped = mapTools(data.tools, platform);
   const lines = ["---", `name: ${data.name}`, `description: ${yamlQuote(data.description)}`];
@@ -99,7 +106,7 @@ function renderAgent(data, body, platform, neutralName) {
   } else {
     lines.push(`tools: [${mapped.map((t) => `"${t}"`).join(", ")}]`);
   }
-  lines.push(`model: ${model}`);
+  if (model) lines.push(`model: ${model}`);
   if (m.effort) lines.push(`${platform === "claude" ? "effort" : "reasoning-effort"}: ${m.effort}`);
   if (data.skills?.length) {
     const names = platform === "claude" ? data.skills.map((n) => n.replace(/^trailmix-/, `${meta.name}:`)) : data.skills;

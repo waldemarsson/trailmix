@@ -28,8 +28,9 @@ test, and it fails before any fix exists.
 
 Keep **Evidence:** under `## Build notes` current. It's your notes on disk: a compacted or
 resumed build continues from it, and handoff summarizes it. One terse line each: gate results
-(counts + command), `red:` runs, `ACn → met | gap`, review findings (`id · clear|judgment [·
-stop] · file:line · what → fixed | escalated | disputed`, with options when not fixed),
+(counts + command), `red:` runs, `ACn → met | gap`, review findings (`id · kind · clear|judgment
+[· stop] · file:line · what → fixed | escalated | disputed | dropped | listed`, with options when
+escalated, the proof when dropped), pre-existing issues the reviewer listed,
 deviations, docs touched + why, and anything unverified, `TBD`, or mixed. Gate, `red:`, and
 `ACn` lines end with a claim label (`refs/verification.md`).
 
@@ -52,14 +53,22 @@ first for new behavior: each new test fails on its assertion before the code exi
 Dispatch `trailmix-reviewer` (read-only) with the brief and the path to `refs/review-checklist.md`;
 name any **Pre-existing changes** as out of scope, except mixed files. Findings come back to you;
 there is no review artifact.
+Pass the brief's **Reviewer model** as the dispatch `model`, on every review and re-review; no
+such line → omit `model`.
+- **By kind:** a Defect goes to the fix loop. Check a Question against the code: confirmed → a
+  Defect; refuted → `dropped`, citing the `file:line` or run that refutes it (no proof → it
+  stays open); can't settle → `judgment`. A Suggestion outside the brief's scope is `listed` for
+  the report, even when tagged `judgment`; inside it, `clear` → fix it, `judgment` → the human.
+  Pre-existing issues go to the report, never the fix loop.
 - **Fix** every finding with a clear fix inside the brief's scope, any severity: check it
   against the code first, re-run the gate after. Dispute one with a technical reason instead of
   applying it.
-- **Re-review:** a fixed HIGH, MEDIUM, or `stop` finding counts only after a delta re-review of
-  those ids, the ids still open, and regression risk in code the round touched. A LOW counts
-  once its gate is green.
-- **Rounds:** another one while the last resolved something; hard ceiling 4. Escalate a fix
-  that fails twice, fixes that conflict, or one that needs a scope change.
+- **Re-review:** a fixed HIGH or `stop` finding, or a MEDIUM whose fix reached beyond its
+  flagged lines, counts only after a delta re-review of those ids, the ids still open, and
+  regression risk in code the round touched. A LOW, or a MEDIUM fixed within its flagged lines,
+  counts once its gate is green.
+- **Rounds:** another one while the last round's fixes need a re-review; hard ceiling 4.
+  Escalate a fix that fails twice, fixes that conflict, or one that needs a scope change.
 - **To the human** (report → needs your call): judgment calls, scope changes, anything that
   contradicts a brief decision, disputes, and escalations. A `judgment` `stop` finding is a
   stop-and-ask.
