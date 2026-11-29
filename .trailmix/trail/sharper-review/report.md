@@ -3,7 +3,7 @@ slug: sharper-review
 waypoint: handoff
 status: approved
 updated: 2026-11-29
-findings: M3 M4 M5 M6 M7 M8
+findings: M3 M4 M5 M6 M7:fixed M8
 ---
 # Sharper reviewer and per-trail reviewer model — report
 
@@ -30,12 +30,11 @@ ready, 6 need your call (all are AC proof labels; no open review finding).
 - AC1 → verify.sh asserts no `model:` in the GHCP reviewer, `reasoning-effort: high`, `model: opus` on CC, and that 3 bad `models.json` entries fail the build (red on a copy with the checks deleted); `verify-nofresh` → OK · measured
 - AC2 → leak grep: 5 `dist/ghcp` files, 0 `dist/claude`; CC discuss + templates byte-identical to HEAD · measured (behavior: inferred, M3)
 - AC3, AC4, AC5 → prose, checked by two review passes · inferred (M4–M6)
-- AC6 → versions 0.18.0 in both files and generated manifests · measured; full `npm run verify` · unverified (M7)
+- AC6 → versions 0.18.0 in both files and generated manifests; `npm run verify` → OK after commit c161189 · measured (M7 fixed)
 - AC7 → manual · unverified (M8)
 
 ## Unverified
 - AC2–AC5 · inferred — prose behavior; check by running one trail on each CLI.
-- AC6 · unverified — freshness gate needs committed `dist/`; run `npm run verify` after commit.
 - AC7 · unverified — needs Copilot; Try it step 3. The ids `gemini-4-argon` and `claude-opus-5.5` are best-known strings, and a miss falls back silently to the session model.
 
 ## Changes
