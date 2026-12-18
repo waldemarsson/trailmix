@@ -26,7 +26,7 @@ runs on its own. No rigid gates.
 |---|---|---|
 | **Discuss** | Researches inline, delegating independent work when useful. Lists sourced assumptions, asks remaining questions in batches and gets a second opinion on risky briefs. → `brief.md` | answer rounds (`defaults, except 2: yes`); sign off on decisions, assumptions (override any: `A2: no`), branch and any existing changes |
 | **Build** | Tests first, updates affected docs, gets an independent review focused on risk and fixes clear in-scope HIGHs and MEDIUMs (≤4 rounds). LOWs are informational. | nothing, unless blocked |
-| **Handoff** | Separates decisions and blockers from verification limitations. Shows how to try it, proof and deviations. Fixes follow-ups until you accept. → `report.md` | request changes or accept; optionally request a commit, push and draft PR in the same reply |
+| **Handoff** | Shows what changed, evidence, rollback risks and how to try it. Separates blockers from verification limitations. Fixes follow-ups until you accept. → `report.md` | request changes or accept; optionally request a commit, push and draft PR in the same reply |
 
 No trail is the default. Low-risk, localized work with unambiguous intent (a clear fix, a rename,
 config, docs, tests) and read-only questions skip it entirely; when it's unclear, the agent asks.
@@ -51,10 +51,17 @@ full CI coverage, it can run just the affected and changed slow tests locally an
 left to CI. Missing required proof still blocks. A late feature test with confirmed coverage
 is disclosed, not sent back for a decision. Bug fixes still need a failing repro.
 
-Re-review depends on behavior and regression risk, not the number of lines changed. In chat,
+The reviewer tries to disprove suspected defects and checks whether tests catch wrong results
+without depending on implementation details. Build groups fixes by root cause and checks
+their combined effect. Re-review depends on behavior and regression risk, not line count. In chat,
 `accept` alone won't close a blocked report. Resolve each blocker or explicitly acknowledge
 its risk by id. The agent records accepted risks separately from fixes. Direct helper and
 Herdr approvals don't enforce this conversation.
+
+The report pairs each acceptance criterion with **Evidence**, including comparable before/after
+results where available. **Risk & reversibility** explains who could be affected, what rollback
+can undo and what might persist, such as data changes or messages already sent. When drafting
+a PR, the agent reassesses that evidence against the full diff rather than copying the report.
 
 Artifacts are written to `.trailmix/trail/<feature-slug>/`. Chat gets the digest and the handoff
 summary; the full brief and report stay on disk.

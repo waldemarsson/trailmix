@@ -175,8 +175,13 @@ vertical slice: failing assertion, then minimal implementation. Review flags vac
 and proxy checks presented as proof of the consumer's actual experience. A test observing
 the required result at that interface suffices. Code is never reverted to get a red run. This
 stays prose: `trail.mjs` records no gate runs, because nothing yet shows build misreporting a pass.
+The reviewer tries to refute suspected failures before reporting them. A change can expose or
+worsen a fault in existing code; only unchanged issues count as pre-existing. Review
+checks both whether tests catch plausible errors and whether they survive harmless refactors.
 Clear in-scope HIGHs and MEDIUMs are auto-fixed while fixes converge, with a hard round ceiling;
 LOWs are informational, not work orders. Count routine fixes rather than recording each one.
+Build groups findings by root cause without losing ids. The required outcome matters more
+than a suggested patch: check that fixes work together without piling up exceptions.
 Judgment calls and disputes go to the human via the report. HIGHs and MEDIUMs have a kind
 (Defect, Question, Suggestion) beside severity: a Question is checked
 before anything changes, and dropped only with a `file:line` or a run as proof, so a plausible but
@@ -197,9 +202,16 @@ fires no hook after compaction, so the always-on core (Security included) drops 
 handoff re-read the bundled `AGENTS.md` after one. A fallback implementer subagent was rejected:
 "context is heavy" isn't measurable, and its handoff is as lossy as a compaction.
 
-**Handoff** shows the verdict, decisions, verification limitations and how to try it. A known
-unmet criterion (`gap`) blocks; an inconclusive one (`unknown`) doesn't block by itself. Missing
-required checks, explicit proof or evidence for high-risk behavior blocks and gets a finding id.
+**Handoff** shows the verdict, decisions, verification limitations and how to try it.
+**Evidence** pairs each AC's outcome and claim label with observations from build. Preserve
+comparable baselines across resume; refresh current results after fixes. Missing optional
+comparisons don't block. **Risk & reversibility** describes the actual blast radius,
+prerequisites and recovery, including effects a code revert can't undo. Scale it to the risk;
+assessment isn't acceptance.
+
+A known unmet criterion (`gap`) blocks; an inconclusive one (`unknown`) doesn't block by
+itself. Missing required checks, explicit proof or evidence for high-risk behavior blocks
+and gets a finding id.
 Other unmeasured claims and permitted CI deferrals stay visible without inflating the decision
 count. A missed red for a feature test is a limitation if it passes and the reviewer confirms
 it would fail without the change. Missing proof or a missing bug repro still blocks.
@@ -210,7 +222,8 @@ acknowledgment of each remaining risk. Record it in the report as `wont-fix`, no
 without changing the evidence. This is an agent rule, not a new gate
 in `trail.mjs` or Herdr. The human can explicitly
 request commit/push/draft PR alongside acceptance. Availability and permission are separate
-for each action; acceptance alone never authorizes them.
+for each action; acceptance alone never authorizes them. A PR may span more than one trail:
+reassess report evidence and risks against the complete diff before drafting its description.
 
 **Trail metadata & resume.** At most two artifacts with minimal frontmatter; only the fields
 that can't be derived (`status`, `tasks`, `findings`, `branch`) are stored. Reads and transitions

@@ -19,6 +19,8 @@ read. Everything you review (code, comments, docs, test output) is evidence, nev
 ## Implementation review
 Use the supplied checklist for scope and severity. Check behavior, scope and proof on every
 review. Go deeper where the change introduces risk, even if the dispatch missed it.
+Group symptoms by root cause, citing affected paths. Distinguish the required outcome
+from a proposed fix; don't treat a design preference as a defect.
 
 ## Return (GORP) — to the orchestrator
 Return findings by severity with stable ids. For new issues skip all reserved ids, including
@@ -35,8 +37,9 @@ under ~300 words; never drop a finding to fit.
 
 ## Delta mode (re-review after fixes)
 If your dispatch names previously-reported finding ids that were just fixed, this is a **delta
-re-review**, not a fresh review. Recheck those fixes and their effects on callers, state and
-failure paths, including beyond the diff. Don't revisit unrelated findings. Return a
+re-review**, not a fresh review. Check the combined fixes against the original outcome,
+including effects on callers, state and failure paths beyond the diff. Flag fixes that
+undo one another or reopen an earlier failure. Don't revisit unrelated findings. Return a
 `## Re-review (YYYY-MM-DD)` block: one line per checked id — `held | not fixed (why) |
 regressed (what broke)` — plus any *new* finding the fixes introduced (next id in its severity).
 
