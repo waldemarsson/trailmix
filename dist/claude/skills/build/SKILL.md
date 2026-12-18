@@ -1,16 +1,15 @@
 ---
 name: build
-description: Waypoint 2 — autonomously turn an approved brief into verified, self-reviewed,
-  documented code — plan tasks, implement TDD-style, review, fix findings, update docs. No human
+description: Waypoint 2 — autonomously turn an approved brief into verified, independently
+  reviewed code — plan tasks, implement TDD-style, fix defects, update affected docs. No human
   checkpoint inside; stops only for real blockers. Use once the discuss checkpoint is signed off,
   not as an entry point for a raw request.
 ---
 
 # build — brief in, verified change out
 
-Run the whole build without the human. They answer blockers only; their next checkpoint is
-`handoff`. Implement, fix findings, and write docs yourself; a fresh-context reviewer
-verifies. Post a one-line progress note per milestone, never pause.
+Implement, update affected docs and fix findings yourself. Use a fresh context for review.
+Pause only for blockers; the next human checkpoint is `handoff`.
 
 Helper: `${CLAUDE_PLUGIN_ROOT}/skills/trailhead/refs/trail.mjs` — the host fills in the
 path; use it for every `trail.mjs` call below.
@@ -19,19 +18,18 @@ path; use it for every `trail.mjs` call below.
 marked `:done` are done — don't redo them or re-read their diffs.
 
 ## 1. Plan (internal, no checkpoint)
-Fill the brief's `## Build notes`: file map, then tasks (T1, T2…), each an independently testable
-deliverable with the contract it exposes, the behaviors to test, and its gate command. Map every
-acceptance criterion to a task. Reuse the brief's **Context**; dispatch `explorer` only
-for real gaps. Register the ids: `trail.mjs tasks <brief.md> T1 T2 …`. Bug brief: T1 is the red
+Append `## Build notes` to the approved brief if absent. Map acceptance criteria to testable
+tasks (T1, T2…) with files, behavior and gate command. One task is enough for one deliverable.
+Don't repeat the brief.
+Reuse **Context**; fill gaps inline. Delegate independent research
+to `explorer` only to save time or context.
+Register the ids: `trail.mjs tasks <brief.md> T1 T2 …`. Bug brief: T1 is the red
 test, and it fails before any fix exists.
 
-Keep **Evidence:** under `## Build notes` current. It's your notes on disk: a compacted or
-resumed build continues from it, and handoff summarizes it. One terse line each: gate results
-(counts + command), `red:` runs, `ACn → met | gap`, review findings (`id · kind · clear|judgment
-[· stop] · file:line · what → fixed | escalated | disputed | dropped | listed`, with options when
-escalated, the proof when dropped), pre-existing issues the reviewer listed,
-deviations, docs touched + why, and anything unverified, `TBD`, or mixed. Gate, `red:`, and
-`ACn` lines end with a claim label (`refs/verification.md`).
+Keep **Evidence** current for resume: commands and counts, red runs, AC proof or gaps
+(`refs/verification.md`), material deviations, mixed files and limitations. Count routine
+fixes by round. Keep ids and details for pending work, `stop`s, consequential fixes and
+anything awaiting re-review; cite proof for dropped findings. Don't log routine choices.
 
 **Pre-existing changes:** preserve earlier edits during implementation and docs. A listed
 pre-existing file you also change is mixed: record it in **Evidence**; it's wholly in scope.
@@ -40,40 +38,50 @@ Other listed pre-existing files stay outside review and the trail's commit scope
 ## 2. Implement
 Work tasks yourself in order, one at a time; cover every listed behavior with tests. Write tests
 first for new behavior: each new test fails on its assertion before the code exists (red first, in
-`refs/verification.md`). Run each task's gate before moving on; only after it is green, stamp
-`trail.mjs task-done <brief.md> <Tid>`. Verify per `refs/verification.md` and record **Evidence**.
+`refs/verification.md`). Run each task's focused gate; only after it is green, stamp
+`trail.mjs task-done <brief.md> <Tid>`.
 - Keep changes surgical; don't touch unrelated code. Comments explain *why*, not what code or
   config already says.
 - Improve the how freely; never silently change a contract or brief decision — stop and ask.
 - Same gate still red after three fix attempts? Stop patching and name the assumption that
   might be wrong.
 
+### Affected docs
+Before review, search relevant docs for changed names, commands and old behavior. Correct stale
+guidance. Document public behavior, configuration, migrations, lasting decisions and workarounds
+only where needed. Nothing affected? Skip. Consult `refs/weight-heuristics.md` only if unsure
+what matters, `refs/doc-conventions.md` only if unsure how to document it.
+
+Change only docs in this step. Verify examples. Omit unknown rationale rather than inventing it
+or leaving placeholders; flag missing required information. Add a line to existing agent instructions
+only for a gotcha the next agent would otherwise rediscover by failing.
+
 ## 3. Self-review and fix
+Run final checks per `refs/verification.md`. Reuse fresh results; don't repeat an unchanged
+gate on the same revision.
+
 Dispatch `reviewer` (read-only) with the brief and the path to `refs/review-checklist.md`;
-name any **Pre-existing changes** as out of scope, except mixed files. Findings come back to you;
-there is no review artifact.
-- **By kind:** a Defect goes to the fix loop. Check a Question against the code: confirmed → a
+exclude pre-existing changes except mixed files. Include affected docs. For routine changes
+focus on the changed behavior and proof. For risks in `discuss` §4, including those
+found during build, name the risks and request deeper checks. Flag late tests for scrutiny.
+- **Informational:** LOWs and pre-existing issues don't enter the fix loop or **Needs your call**.
+- **HIGH / MEDIUM:** a Defect goes to the fix loop. Check a Question against the code: confirmed → a
   Defect; refuted → `dropped`, citing the `file:line` or run that refutes it (no proof → it
   stays open); can't settle → `judgment`. A Suggestion outside the brief's scope is `listed` for
   the report, even when tagged `judgment`; inside it, `clear` → fix it, `judgment` → the human.
-  Pre-existing issues go to the report, never the fix loop.
-- **Fix** every finding with a clear fix inside the brief's scope, any severity: check it
-  against the code first, re-run the gate after. Dispute one with a technical reason instead of
-  applying it.
-- **Re-review:** a fixed HIGH or `stop` finding, or a MEDIUM whose fix reached beyond its
-  flagged lines, counts only after a delta re-review of those ids, the ids still open, and
-  regression risk in code the round touched. A LOW, or a MEDIUM fixed within its flagged lines,
-  counts once its gate is green.
+- **Fix** clear, in-scope HIGHs and MEDIUMs after checking them against the code. Update docs
+  affected by fixes and refresh verification. Dispute only with a technical reason.
+- **Re-review:** HIGH and `stop` fixes always require delta review. So do MEDIUM fixes that
+  change behavior or contracts, risk regressions or leave doubt about the fix or proof.
+  A mechanical, low-risk MEDIUM needs only green gates. Ignore line count. Batch required
+  checks into one reviewer dispatch per round with fixed ids, open ids and affected paths.
+  Don't count those fixes until the gates pass and the reviewer confirms them.
 - **Rounds:** another one while the last round's fixes need a re-review; hard ceiling 4.
-  Escalate a fix that fails twice, fixes that conflict, or one that needs a scope change.
-- **To the human** (report → needs your call): judgment calls, scope changes, anything that
+  Escalate any outstanding re-review at the ceiling, a fix that fails twice, fixes that conflict,
+  or one that needs a scope change.
+- **To the human** (report → needs your call): unresolved judgment calls, scope changes, anything that
   contradicts a brief decision, disputes, and escalations. A `judgment` `stop` finding is a
   stop-and-ask.
-
-## 4. Docs
-Load both `refs/doc-conventions.md` and `refs/weight-heuristics.md` every time and run their
-procedure yourself against the brief and fresh diff. Zero edits is valid; edits stay in the diff
-for the human.
 
 Then go straight to `handoff`.
 
@@ -96,5 +104,4 @@ holds, `trail.mjs reopen <brief.md>` (back to draft, task progress cleared) and 
 `discuss`: revise the brief in place, drop its stale `## Build notes`, and show a new
 digest.
 
-Don't stop for anything you can decide yourself. Record those calls as deviations in
-**Evidence**; the report lists them under **Deviations**.
+Don't stop for anything you can decide yourself. Record only material deviations.

@@ -55,7 +55,8 @@ briefs follow the same order; build starts with the red test.
   sign-off)`.
 - Brief `approved`, no report: build. With `tasks`, resume lands on the first open task, e.g.
   `build (1/3 done, next T2)`. Don't redo or re-read the diff of a `:done` task. All gates green:
-  `build (tasks done, next self-review)`, so rerun self-review and docs, then hand off.
+  `build (tasks done, next self-review)`: finish affected docs and final checks, then review
+  and hand off. Reuse recorded work that still matches the diff.
 - Report `draft`: `handoff (awaiting review)`, plus the pending count (`open` or `disputed`),
   e.g. `handoff (awaiting review, 2 pending)`. Resume lands in the follow-up loop.
 - Report `approved`: `done`.

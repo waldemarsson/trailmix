@@ -6,6 +6,16 @@ A lightweight, portable, token-efficient agentic coding workflow that runs the s
 One source of truth → generated assets for both CLIs. Author once, ship to both. Plus an
 optional [Herdr app](#herdr-app) panel that shows every space's trails.
 
+## Goals in priority order
+
+1. Build the right thing.
+2. Build it correctly.
+3. Require as little human intervention as possible.
+4. Minimize execution time and token consumption.
+
+When goals conflict, the higher priority wins. Ask another question, review a risky change
+or run a check when quality depends on it. Cut redundant work, not the evidence of correctness.
+
 ## The trail
 
 trailmix guides a coding agent through three waypoints. Your attention goes to two places:
@@ -14,18 +24,34 @@ runs on its own. No rigid gates.
 
 | Waypoint | What happens | You |
 |---|---|---|
-| **Discuss** | Researches the code (and web) in parallel, settles what it can source as listed assumptions, then asks the rest in batched, numbered clarify questions — each with a recommended default — until nothing is open. → `brief.md` | answer rounds (`defaults, except 2: yes`); sign off on a short digest that lists every consequential decision and every assumption (override any: `A2: no`), plus the branch to work on (and a dirty-tree flag) |
-| **Build** | Plans tasks, implements TDD-style, self-reviews, auto-fixes clear in-scope findings while fixes converge (≤4 rounds), updates docs. Posts one progress line per milestone; stops only for real blockers. | nothing, unless asked a blocker question |
-| **Handoff** | Verdict, what needs your call, how to try it, AC → proof, deviations. Fixes follow-ups until you accept. → `report.md` | review the diff, pick follow-ups, accept; then opt in (default no) to commit, push, and a draft PR |
+| **Discuss** | Researches inline, delegating independent work when useful. Lists sourced assumptions, asks remaining questions in batches and gets a second opinion on risky briefs. → `brief.md` | answer rounds (`defaults, except 2: yes`); sign off on decisions, assumptions (override any: `A2: no`), branch and any existing changes |
+| **Build** | Tests first, updates affected docs, gets an independent review focused on risk and fixes clear in-scope HIGHs and MEDIUMs (≤4 rounds). LOWs are informational. | nothing, unless blocked |
+| **Handoff** | Separates decisions and blockers from verification limitations. Shows how to try it, proof and deviations. Fixes follow-ups until you accept. → `report.md` | request changes or accept; optionally request a commit, push and draft PR in the same reply |
 
-No trail is the default. Small, localized work with unambiguous intent (a clear fix, a rename,
+No trail is the default. Low-risk, localized work with unambiguous intent (a clear fix, a rename,
 config, docs, tests) and read-only questions skip it entirely; when it's unclear, the agent asks.
-A trail is for work with something to clarify, or that spans modules, contracts, or data. Its
-brief scales to the work; a defect gets a bug brief, and build writes a failing test that
-reproduces it before any fix.
+A trail is for open questions, security-sensitive work, changes across modules, contracts or data,
+or serious consequences if wrong. A one-line rounding change that affects invoices qualifies.
+A defect gets a bug brief and a failing test before any fix.
 
-Discuss is the waypoint that matters most. Build runs without you, so every question and edge
-case is settled before the brief is written.
+The brief starts with the outcome and observable acceptance criteria, just like the sign-off
+proposal. Decisions, boundaries and context follow only where needed. Build appends its notes
+after approval.
+
+If a small fix reveals greater risk, the agent pauses and reroutes before expanding scope.
+For routine trails with a clean tree, `defaults, go` can answer the last
+questions and approve the proposal shown alongside them. `defaults` alone doesn't approve it.
+
+Copilot uses the host's default reviewer model unless you name one in your request or brief. Claude Code
+uses Opus. Build runs fast suites and required checks in full. For isolated changes with confirmed
+full CI coverage, it can run just the affected and changed slow tests locally and report what's
+left to CI. Missing required proof still blocks. A late feature test with confirmed coverage
+is disclosed, not sent back for a decision. Bug fixes still need a failing repro.
+
+Re-review depends on behavior and regression risk, not the number of lines changed. In chat,
+`accept` alone won't close a blocked report. Resolve each blocker or explicitly acknowledge
+its risk by id. The agent records accepted risks separately from fixes. Direct helper and
+Herdr approvals don't enforce this conversation.
 
 Artifacts are written to `.trailmix/trail/<feature-slug>/`. Chat gets the digest and the handoff
 summary; the full brief and report stay on disk.
@@ -94,8 +120,8 @@ Both also work from a local clone, pointing straight at the platform subdirector
 copilot plugin marketplace add ./dist/ghcp
 ```
 
-A `SessionStart` hook injects trailmix's always-on core (bootstrap, style, tool conventions,
-security) into each session; trailmix's own subagents get its Security section.
+A `SessionStart` hook injects trailmix's always-on core (bootstrap, style, security) into each
+session; trailmix's own subagents get its Security section.
 
 ### Herdr app
 

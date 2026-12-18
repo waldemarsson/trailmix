@@ -3,7 +3,7 @@ name: trailmix-trailhead
 description: Entry point for a request to build, add, change, fix, or ship something. Routes
   the work through trailmix's Discuss→Build→Handoff workflow, sizes it, and names the feature.
   Use at the start of a coding task, before diving into code. SKIP for read-only work and for
-  changes that are both unambiguous and localized — most small work needs no trail.
+  clear, localized, low-risk changes — most small work needs no trail.
 ---
 
 # trailhead — route the work
@@ -13,15 +13,16 @@ all. (Resuming work from an earlier session, or want an overview? See **Resume a
 **Trail status** below.)
 
 ## 1. Size it — default to no trail
-A trail pays off only when there's something to clarify, or enough work that an autonomous build
-beats doing it inline. Be aggressive about skipping it.
+Judge the impact of a plausible mistake, not just the size of the change.
 
-- **No trail**: the intent is unambiguous and the change is localized. For example a small fix
+- **No trail**: clear, localized work with none of the risks below. For example a small fix
   with a clear cause, a rename, a config or dependency bump, docs, tests only, or a contained
-  refactor. No slug, no artifacts. Just do it: test changed behavior, run the relevant checks,
-  and say the trail was skipped. A bug fix still gets its failing test first.
-- **Trail**: open questions or edge cases to settle, a design choice, several modules or a public
-  contract, schema/data migrations, or security-sensitive code. The brief scales to the work. A
+  refactor. No slug, no artifacts. Test changed behavior and run relevant checks. Start bugs
+  with a failing test. If you uncover a trail trigger, preserve edits and
+  reroute before proceeding. Distinguish your edits from the human's in the brief.
+- **Trail**: open questions or edge cases to settle, a design choice, several modules, public
+  contracts, schema/data migrations, security-sensitive code or serious consequences if wrong
+  (e.g. mispriced invoices, missed deadlines or duplicate payments). The brief scales to the work. A
   defect in existing behavior is a **bug** brief: build writes a failing test that reproduces it
   **before** any fix.
 - **Unsure?** Ask in one line with a recommendation (`Trail or just do it? I'd just do it — one
