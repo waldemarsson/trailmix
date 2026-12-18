@@ -165,7 +165,9 @@ reviewer→orchestrator→implementer handoffs ([when to fold subagents into the
 Implementation therefore runs on the session's model, not a pinned one. The implementer and
 documenter agents were folded in; the documenter's input was just the brief and the diff. Build
 keeps its notes in an **Evidence** entry in the brief's build notes, which survives compaction and
-resume; the report summarizes it. Gate, red, and AC lines carry a claim label (`measured`,
+resume; the report summarizes it. Keep each unresolved problem's failed-fix count, shared
+assumption and test status there so resuming doesn't reset retry limits. Clear them on resolution.
+Gate, red, and AC lines carry a claim label (`measured`,
 `inferred`, `unverified`) so only fresh results are stated as fact. Fast suites and required checks
 run in full. Slow suites can be scoped locally only for isolated, known impact with confirmed full
 CI coverage; new, changed and affected tests still run locally. Each new behavior gets a
@@ -195,14 +197,17 @@ fires no hook after compaction, so the always-on core (Security included) drops 
 handoff re-read the bundled `AGENTS.md` after one. A fallback implementer subagent was rejected:
 "context is heavy" isn't measurable, and its handoff is as lossy as a compaction.
 
-**Handoff** shows the verdict, decisions, verification limitations and how to try it. Missing
+**Handoff** shows the verdict, decisions, verification limitations and how to try it. A known
+unmet criterion (`gap`) blocks; an inconclusive one (`unknown`) doesn't block by itself. Missing
 required checks, explicit proof or evidence for high-risk behavior blocks and gets a finding id.
 Other unmeasured claims and permitted CI deferrals stay visible without inflating the decision
 count. A missed red for a feature test is a limitation if it passes and the reviewer confirms
 it would fail without the change. Missing proof or a missing bug repro still blocks.
-Follow-ups repeat affected docs checks and build's delta review rules. In chat, approval while
-blocked requires explicit acknowledgment of each remaining risk. Record it in the report as
-`wont-fix`, not `fixed`, without changing the evidence. This is an agent rule, not a new gate
+Follow-ups repeat affected docs checks and build's delta review rules. Finding ids stay
+reserved even after closure: registration preserves state, so a different issue needs a new id
+and a recurring one needs explicit reopening. In chat, approval while blocked requires explicit
+acknowledgment of each remaining risk. Record it in the report as `wont-fix`, not `fixed`,
+without changing the evidence. This is an agent rule, not a new gate
 in `trail.mjs` or Herdr. The human can explicitly
 request commit/push/draft PR alongside acceptance. Availability and permission are separate
 for each action; acceptance alone never authorizes them.

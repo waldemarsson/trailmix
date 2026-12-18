@@ -14,14 +14,15 @@ original proof status; accepting a risk is not a fix or a passing check.
 ## Try it
 The exact commands or steps that exercise the change by hand.
 1. ...
+2. ...
 
 ## Acceptance criteria → proof
-- AC1 → test `"rejects empty input"` (`src/foo.test.ts`); `npm test` → 46/46 passed · measured
-- AC2 → manual: step 2 above · unverified
-- AC3 → M1 · unverified
+- AC1 → met · test `"rejects empty input"` (`src/foo.test.ts`); `npm test` → 46/46 passed · measured
+- AC2 → unknown · manual: step 2 above · unverified
+- AC3 → unknown · required migration check missing (M1) · unverified
 
 ## Verification limitations
-Non-blocking gaps only; include scoped commands, counts and named CI checks for deferred suites.
+Non-blocking limitations only; include scoped commands, counts and named CI checks for deferred suites.
 - AC2 · unverified — needs a browser; check with step 2 above
 
 ## Changes

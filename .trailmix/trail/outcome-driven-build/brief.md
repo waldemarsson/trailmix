@@ -64,3 +64,12 @@ committing or staging the working tree; don't claim live model behavior.
 - Review: M1 explicit stop after three or missing repro, M2 off-trail clarification, M3 POST
   permissions for every client → fixed, 3/3 held on delta review. Clarified earlier review
   escalation and fallback errors/hand edits. Proof here covers shipped text, not model behavior.
+- PR #19 follow-up · AC1–4 → met · inspected both generated workflows for retry state,
+  unknown outcomes and id handling. Helper fixture: `M1:wont-fix M2` → 1 pending, reopening
+  M1 → 2 pending. All 3 Try it links resolve to tracked files · measured
+- AC5 → met · 0.21.0 · `npm run build`, `git diff --check` and `npm run verify` (isolated
+  snapshot) → exit 0. M4 updated follow-up proof; M5 explicit reopening for recurrence · measured
+
+**Amendments:** 2026-12-18 · PR #19 follow-up: distinguish unknown outcomes from gaps,
+reserve finding ids across reviews, retain unresolved retry state and make Try it work
+on a clean checkout. Bump to 0.21.0 for the changed waypoint contract.

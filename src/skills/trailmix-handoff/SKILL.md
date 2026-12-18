@@ -22,25 +22,32 @@ Copilot CLI doesn't re-inject the always-on core (Security included) after compa
 Scaffold with `trail.mjs new <slug> report` (see `trailmix-trailhead/refs/trail-metadata.md`) and
 fill the body from `refs/report-template.md` and the current changes. Summarize the brief's
 `## Build notes` → **Evidence**; don't copy the work log.
-Leave empty sections out. Preserve pending ids on resume. State only `measured` claims as fact (see
+Leave empty sections out. Carry each AC outcome forward. State only `measured` claims as fact (see
 `trailmix-build/refs/verification.md`). Separate:
 - **Needs your call:** unresolved decisions, disputes, escalations and blockers. Missing a required check,
   explicitly required proof or direct evidence for high-risk behavior (including critical
   business rules) blocks. So does missing bug reproduction, late-test proof or required
   re-review. Give every blocker an id and state its impact. Register with
-  `trail.mjs findings <report.md> H1 M2 …`; reuse ids, assigning free M ids for proof gaps.
-- **Verification limitations:** other missing direct evidence, `inferred` or `unverified`
+  `trail.mjs findings <report.md> H1 M2 …`; assign free M ids for proof gaps.
+- **Verification limitations:** `unknown` outcomes without a blocker, other `inferred` or `unverified`
   claims, permitted CI deferrals and missed reds for passing feature tests the reviewer
   confirms would fail without the change.
   Say what's missing, why and how to check it. No id or decision required.
 - **Informational:** count auto-fixes; list optional LOWs, out-of-scope suggestions and
   pre-existing issues without registering them.
 
+Preserve pending ids on resume. Before registration, check incoming ids against each other
+and all ids in the brief and report, including closed ones. Remap new issues that collide
+to free ids of the same severity throughout their evidence and report entries. They start
+open. Keep the same id for the same issue; if a closed issue recurs, reopen it explicitly
+with `trail.mjs finding <report.md> <id> open`. Registration alone preserves its old state.
+
 ## Surface it in chat
 Don't make the human open the report to learn what to look at. Show:
 1. One line: the result and verdict (`ready` / `ready, 2 need your call` / `blocked: …`).
    **Blocked** overrides all counts: missing essential proof above, failed gate, AC at `gap`,
-   missing access, or a pending `stop` or non-`judgment` HIGH. Otherwise count pending ids
+   missing required access, or a pending `stop` or non-`judgment` HIGH. An `unknown` outcome
+   alone doesn't block; missing required or high-risk proof still does. Otherwise count pending ids
    (`open` or `disputed`) for **Needs your call**; none → `ready`.
 2. **Needs your call**: each as `id · file:line — what it is, and the options`.
 3. **Verification limitations**: summarize gaps, scoped runs and deferred CI checks.

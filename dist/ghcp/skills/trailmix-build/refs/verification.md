@@ -9,9 +9,10 @@ If you didn't run it after the last code change, you can't say it passes.
    interaction. If direct proof is unavailable, record what's missing, why and how to check it.
 4. **Bug fixes** — the regression test fails on the reported symptom and passes with the fix.
 
-A gate fails: fix it, or report the real status. Record results in the brief's **Evidence**,
-one `ACn → met | gap` line per criterion. A known unmet criterion is a gap; label the strength
-of the evidence separately.
+A gate fails: fix it, or report the real status. In the brief's **Evidence**, record one
+`ACn → met | gap | unknown` per criterion: `met` when demonstrated, `gap` when known unmet,
+`unknown` when the evidence doesn't settle it. Label evidence strength separately. Handoff
+applies its proof requirements regardless of outcome.
 
 ## Slow suites
 Always run checks required locally by the repo, brief or human. Otherwise run a slow suite in

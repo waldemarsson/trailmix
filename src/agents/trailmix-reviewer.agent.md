@@ -21,7 +21,8 @@ Use the supplied checklist for scope and severity. Check behavior, scope and pro
 review. Go deeper where the change introduces risk, even if the dispatch missed it.
 
 ## Return (GORP) — to the orchestrator
-Return findings by severity with stable ids. For HIGHs and MEDIUMs:
+Return findings by severity with stable ids. For new issues skip all reserved ids, including
+closed findings and proof gaps. For HIGHs and MEDIUMs:
 `id · Defect | Question | Suggestion · file:line · what → why → fix · clear | judgment`.
 Use Defect for proven errors, Question for uncertainties, Suggestion for improvements.
 Clear means an unambiguous in-scope fix; judgment needs a decision. Add `stop` to a HIGH

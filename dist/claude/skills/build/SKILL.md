@@ -25,10 +25,11 @@ For bugs, T1 starts with the failing repro and stays open until the regression t
 Reuse **Context**; fill gaps inline. Delegate independent research
 to `explorer` only to save time or context.
 
-Keep **Evidence** current for resume: commands and counts, red runs, AC proof or gaps
-(`refs/verification.md`), material deviations, mixed files and limitations. Count routine
-fixes by round. Keep ids and details for pending work, `stop`s, consequential fixes and
-anything awaiting re-review; cite proof for dropped findings. Don't log routine choices.
+Keep **Evidence** current for resume: commands and counts, red runs, AC outcomes and proof
+(`refs/verification.md`), material deviations, mixed files and limitations. Reserve all used
+finding ids here, even when only counting routine fixes by round. Keep details for pending
+work, `stop`s, consequential fixes and anything awaiting re-review; cite proof for dropped
+findings. Don't log routine choices.
 
 **Pre-existing changes:** preserve earlier edits during implementation and docs. A listed
 pre-existing file you also change is mixed: record it in **Evidence**; it's wholly in scope.
@@ -43,7 +44,10 @@ Run each task's focused gate; only after it is green, stamp
 - Keep changes surgical; don't touch unrelated code. Comments explain *why*, not what code or
   config already says.
 - Improve the how freely; never silently change a contract or brief decision — stop and ask.
-- Apply the core's failed-fix rule. Review fixes escalate sooner, after two failures (§3).
+- After each failed fix, update **Evidence** for that problem: failure count, any shared
+  assumption and its test status or result. On resume, restore these before retrying. Apply
+  the core's limits: test any shared premise before a third fix; stop after three failures. Review
+  fixes escalate after two (§3). Clear only that problem's retry state when resolved.
 - For recurring mistakes, prefer an in-scope test, type constraint or lint check over another
   instruction when it can enforce the same rule.
 
@@ -65,6 +69,8 @@ Dispatch `reviewer` (read-only) with the brief and the path to `refs/review-chec
 exclude pre-existing changes except mixed files. Include affected docs. For routine changes
 focus on the changed behavior and proof. For risks in `discuss` §4, including those
 found during build, name the risks and request deeper checks. Flag late tests for scrutiny.
+On every review, pass all reserved finding ids from the brief and report, including closed
+ids and proof gaps. Reuse an id only for the same issue.
 - **Informational:** LOWs and pre-existing issues don't enter the fix loop or **Needs your call**.
 - **HIGH / MEDIUM:** a Defect goes to the fix loop. Check a Question against the code: confirmed → a
   Defect; refuted → `dropped`, citing the `file:line` or run that refutes it (no proof → it
