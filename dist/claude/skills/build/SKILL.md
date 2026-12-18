@@ -81,11 +81,15 @@ ids and proof gaps. Reuse an id only for the same issue.
   Defect; refuted → `dropped`, citing the `file:line` or run that refutes it (no proof → it
   stays open); can't settle → `judgment`. A Suggestion outside the brief's scope is `listed` for
   the report, even when tagged `judgment`; inside it, `clear` → fix it, `judgment` → the human.
-- **Fix** clear, in-scope HIGHs and MEDIUMs after checking them against the code. Before
-  patching, group related findings. Prefer one correction per root cause; verify each id.
-  When fixes accumulate, would you still choose the combined design for the original goal?
-  Prefer a simpler in-scope solution over layering exceptions. Update affected docs and
-  refresh verification. Dispute only with a technical reason.
+- **Review convergence:** before patching, consider valid findings together. Identify shared
+  causes and conflicting proposals. A reviewer's proposed patch isn't binding. Auto-fix the
+  causes of clear, in-scope HIGHs and MEDIUMs confirmed against the code.
+  If fixes create new problems or disproportionate complexity, stop patching. Rethink the
+  approach using `lean-code`. Decision rights and escalation rules still apply.
+  After fixes, assess the whole result: **Knowing all valid findings, would we still choose
+  this implementation if starting from scratch?** Choose the simplest correct in-scope fix,
+  verify each id, update affected docs and refresh verification. Dispute only with a
+  technical reason.
 - **Re-review:** HIGH and `stop` fixes always require delta review. So do MEDIUM fixes that
   change behavior or contracts, risk regressions or leave doubt about the fix or proof.
   A mechanical, low-risk MEDIUM needs only green gates. Ignore line count. Batch required

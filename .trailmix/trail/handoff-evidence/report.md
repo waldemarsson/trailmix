@@ -61,3 +61,16 @@ Two medium findings fixed and confirmed on re-review. No open decisions.
 Included AC5 in 0.22.0. Independent review found no new issues. No changes to finding ids,
 approval rules or checkpoints. To try it, give the reviewer two symptoms of one fault and
 a suspected failure ruled out by a caller. Expect one shared correction and no false defect.
+
+## Follow-up (2026-12-18) — Review convergence
+- AC6 → met · [Build notes](brief.md#build-notes) · measured. Both plugins now tell build
+  when to stop patching and reconsider the whole solution. Lean-code supplies structural
+  alternatives, handoff limits them to requested work and the reviewer checks combined
+  complexity. Previously both grouped causes without that stop condition.
+- **Review:** scope clarifications held on re-review. L3 suggested naming finding ids;
+  kept “requested changes” to cover requests without ids too.
+- **Risk & reversibility:** the same rollback applies. Reconsideration grants no extra
+  authority. Safety, review gates and escalation rules are unchanged. Live behavior remains
+  unverified.
+- **Try it:** suggest two conflicting guards for the same invalid state. Look for one
+  in-scope fix that prevents the state, preserves required checks and addresses both findings.

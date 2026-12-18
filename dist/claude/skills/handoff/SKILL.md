@@ -62,7 +62,8 @@ Plain acceptance authorizes none of them. Don't repeat the offer after acceptanc
 ## Follow-up loop
 The human reviews the diff and replies with findings to fix (`H1, M2`), new change requests, or
 acceptance.
-- **Fixes and changes:** apply exactly those yourself per build §2–§3 (including affected docs).
+- **Fixes and changes:** implement only the requested changes yourself per build §2–§3, including
+  affected docs. Apply review convergence within that scope. Honor explicit requirements.
   Stamp each registered finding: `trail.mjs finding <report.md> <id> fixed` once its gates and
   any delta review required by build §3 pass, `wont-fix` when declined (for blockers, see
   acceptance below), `disputed` only alongside sending it back as **needs your call** with a

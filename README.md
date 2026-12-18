@@ -52,8 +52,9 @@ left to CI. Missing required proof still blocks. A late feature test with confir
 is disclosed, not sent back for a decision. Bug fixes still need a failing repro.
 
 The reviewer tries to disprove suspected defects and checks whether tests catch wrong results
-without depending on implementation details. Build groups fixes by root cause and checks
-their combined effect. Re-review depends on behavior and regression risk, not line count. In chat,
+without depending on implementation details. Build and handoff group findings by root cause
+and reconsider the design when fixes create problems or pile on exceptions.
+Re-review depends on behavior and regression risk, not line count. In chat,
 `accept` alone won't close a blocked report. Resolve each blocker or explicitly acknowledge
 its risk by id. The agent records accepted risks separately from fixes. Direct helper and
 Herdr approvals don't enforce this conversation.

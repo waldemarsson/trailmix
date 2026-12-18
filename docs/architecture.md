@@ -180,8 +180,9 @@ worsen a fault in existing code; only unchanged issues count as pre-existing. Re
 checks both whether tests catch plausible errors and whether they survive harmless refactors.
 Clear in-scope HIGHs and MEDIUMs are auto-fixed while fixes converge, with a hard round ceiling;
 LOWs are informational, not work orders. Count routine fixes rather than recording each one.
-Build groups findings by root cause without losing ids. The required outcome matters more
-than a suggested patch: check that fixes work together without piling up exceptions.
+**Review convergence:** build and handoff address shared causes, not individual patch
+suggestions. If fixes introduce problems or disproportionate complexity, reconsider the
+design within existing decision rights. Check the whole result and verify each finding id.
 Judgment calls and disputes go to the human via the report. HIGHs and MEDIUMs have a kind
 (Defect, Question, Suggestion) beside severity: a Question is checked
 before anything changes, and dropped only with a `file:line` or a run as proof, so a plausible but
@@ -297,7 +298,7 @@ plus a lossy-but-recoverable sampler for huge uniform tool output.
 | Skill | From | Effect | Never compresses (carve-outs) |
 |---|---|---|---|
 | **terse** | caveman | Answer-first prose, drop filler/hedging/narration | code, commands, errors, file paths — **verbatim** |
-| **lean-code** | ponytail | YAGNI ladder: needs to exist? → stdlib → native → existing dep → one line → min block | input validation, error handling, auth, secrets, migrations, deletes, anything the user explicitly asked for |
+| **lean-code** | ponytail | YAGNI ladder: needs to exist? → stdlib → native → existing dep → one line → min block. Prefer simpler state and clear ownership to extra guards. | input validation, error handling, auth, secrets, migrations, deletes, anything the user explicitly asked for |
 | **gorp** | honey | Dense agent→agent handoffs (§6) | fires only agent-facing, never user answers |
 
 These are the *default writing style*; they must be always-on to pay off. Carve-outs are

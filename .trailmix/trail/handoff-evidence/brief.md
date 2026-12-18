@@ -39,6 +39,9 @@ whether or not the change goes through a PR.
   evidence, distinguish impact from certainty and newly exposed faults from unchanged ones,
   fix shared causes without losing ids, and check the combined result. Reassess report
   evidence against the full PR diff. Keep the existing agents, formats and checkpoints.
+- 2026-12-18 · AC6: Make review convergence explicit in 0.22.0. Consider valid findings
+  together, reconsider harmful patches and assess the whole result. Preserve required
+  behavior, safety, scope, escalation rules and review rounds.
 
 ## Boundaries
 No PR automation, extra artifact types, mandatory screenshots or new tools. Report only safe
@@ -78,3 +81,13 @@ evidence. Do not regenerate historical reports. Bump both version sources to 0.2
 - Follow-up: `npm run build`, `git diff --check` and `npm run verify` (isolated Git tree
   of current outputs) → exit 0. AC1–3 checks still match 4 baseline and 5 risk lines per
   host. All 8 version fields remain 0.22.0 · measured
+- AC6 baseline at 438ebe6: both builds grouped causes and checked combined fixes, but
+  neither told the fixer when to stop patching or how to simplify ownership and state · measured
+- AC6 → met · inline Node assertions against the delivered instructions: 6/6 failed before,
+  6/6 passed after `npm run build` (reconsideration, structural options, handoff/reviewer
+  per host). Compared build from **Re-review**, handoff from finding registration and
+  lean-code from **Never trim** with 438ebe6: 6/6 unchanged. `git diff --check` passed · measured
+- M3 limited subtraction to the current change. M4 clarified that reconsideration stays
+  within the requested work, not a license to redesign unrelated code. L1 updated the
+  architecture table; L2 distinguished proposed patches from required outcomes.
+  All four held on delta review. Both sets of six checks passed on the final wording.
