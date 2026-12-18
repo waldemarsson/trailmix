@@ -11,13 +11,22 @@ Registered decisions and blockers, one line each: `id · file:line — impact, o
 Only after explicit acknowledgment: date · id · remaining risk and consequence. Keep the
 original proof status; accepting a risk is not a fix or a passing check.
 
+## Risk & reversibility
+- **Door:** two-way (safe, cheap rollback), one-way (destructive or hard to undo), or
+  uncertain — explain why. For material risks, describe recovery or mitigation and what
+  remains after reverting code, including data changes and external actions.
+- **Blast radius:** affected users, systems and downstream consumers; what could go wrong.
+- **Prerequisites:** migration, deployment order or other dependencies, if relevant.
+
 ## Try it
 The exact commands or steps that exercise the change by hand.
 1. ...
 2. ...
 
-## Acceptance criteria → proof
-- AC1 → met · test `"rejects empty input"` (`src/foo.test.ts`); `npm test` → 46/46 passed · measured
+## Evidence
+- AC1 → met · `rejects empty input` (`src/foo.test.ts`) · measured
+  - **Before:** empty input saved; regression test failed.
+  - **After:** empty input rejected; same test passed. `npm test` → 46/46 passed.
 - AC2 → unknown · manual: step 2 above · unverified
 - AC3 → unknown · required migration check missing (M1) · unverified
 

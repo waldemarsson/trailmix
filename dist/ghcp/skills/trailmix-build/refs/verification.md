@@ -7,12 +7,26 @@ If you didn't run it after the last code change, you can't say it passes.
 3. **Each acceptance criterion** — exercise the consumer's interface. A test that observes
    the required result there suffices. A passing mock or build alone doesn't prove a real
    interaction. If direct proof is unavailable, record what's missing, why and how to check it.
-4. **Bug fixes** — the regression test fails on the reported symptom and passes with the fix.
+4. **Bug fixes** — require the same regression test failing on the reported symptom before
+   the fix and passing afterward. Record both measured results.
 
 A gate fails: fix it, or report the real status. In the brief's **Evidence**, record one
 `ACn → met | gap | unknown` per criterion: `met` when demonstrated, `gap` when known unmet,
 `unknown` when the evidence doesn't settle it. Label evidence strength separately. Handoff
 applies its proof requirements regardless of outcome.
+
+## Before and after
+Use safe, authorized checks only. Save observations and conditions in **Evidence** before
+changing the behavior under test, not before writing the test. Preserve the baseline on
+resume; refresh current results after fixes. If the behavior already changed, disclose a
+missing baseline rather than stashing or reverting work.
+
+- Performance: compare the same workload and conditions, with units.
+- Visual changes: prefer screenshots of the same state and viewport when safe and available.
+
+Give the exact test or command and concise results, or link safe evidence. Don't capture or
+share sensitive data. If a comparison is missing or conditions differ, say why; don't infer a change.
+Missing optional comparisons are limitations, not blockers. Required proof still applies.
 
 ## Slow suites
 Always run checks required locally by the repo, brief or human. Otherwise run a slow suite in
@@ -46,9 +60,9 @@ characterization tests, which pin existing behavior, are exempt.
 
 ## Claim labels
 Gate, `red:`, and `ACn` lines end with one:
-- `measured` — run, output seen, recorded with counts. Gate and AC lines: after the last code
-  change; a later change (a follow-up fix too) means re-run before claiming it again. A `red:`
-  line: before its code, by design; it stays measured.
+- `measured` — run, output seen, recorded with counts. Gate and AC proof must be fresh after
+  the last code change, including follow-up fixes. A baseline (including `red:`) stays
+  `measured` as historical evidence, never proof of the current result.
 - `inferred` — reasoned from code, not run.
 - `unverified` — not checked.
 

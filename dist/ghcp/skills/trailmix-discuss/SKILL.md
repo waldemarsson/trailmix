@@ -50,6 +50,7 @@ ones that come to mind:
 - inputs: empty, invalid, huge, duplicate, unicode
 - failure: errors, timeouts, partial failure, retries, recovery
 - state: existing data, migration, rollout/rollback, concurrency, ordering
+- impact: downstream users, deployment prerequisites, data or external effects a rollback won't undo
 - compatibility: public contracts, callers, config, versions
 - access: permissions, secrets, trust boundaries
 - operations: performance/scale, observability

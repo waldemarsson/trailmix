@@ -43,6 +43,7 @@ pre-existing file you also change is mixed: record it in **Evidence**; it's whol
 Other listed pre-existing files stay outside review and the trail's commit scope.
 
 ## 2. Implement
+Capture useful baselines before changing behavior (`refs/verification.md`). Reuse existing **Evidence**.
 Respect dependencies; choose the order of independent work. Cover every listed behavior
 with tests. Build new behavior in vertical slices: one observable result, a failing assertion, then the
 smallest change that passes. Use the result to guide the next slice (`refs/verification.md`).
@@ -72,6 +73,10 @@ only for a gotcha the next agent would otherwise rediscover by failing.
 Run final checks per `refs/verification.md`. Reuse fresh results; don't repeat an unchanged
 gate on the same revision.
 
+Check the actual change against the brief's risks. Record affected callers, downstream effects,
+prerequisites and what rollback would leave behind in **Evidence**. Reassess after fixes.
+Apply **Stop and ask** before any irreversible step.
+
 Dispatch `trailmix-reviewer` (read-only) with the brief and the path to `refs/review-checklist.md`;
 exclude pre-existing changes except mixed files. Include affected docs. For routine changes
 focus on the changed behavior and proof. For risks in `trailmix-discuss` §4, including those
@@ -87,8 +92,15 @@ such line → omit `model`.
   Defect; refuted → `dropped`, citing the `file:line` or run that refutes it (no proof → it
   stays open); can't settle → `judgment`. A Suggestion outside the brief's scope is `listed` for
   the report, even when tagged `judgment`; inside it, `clear` → fix it, `judgment` → the human.
-- **Fix** clear, in-scope HIGHs and MEDIUMs after checking them against the code. Update docs
-  affected by fixes and refresh verification. Dispute only with a technical reason.
+- **Review convergence:** before patching, consider valid findings together. Identify shared
+  causes and conflicting proposals. A reviewer's proposed patch isn't binding. Auto-fix the
+  causes of clear, in-scope HIGHs and MEDIUMs confirmed against the code.
+  If fixes create new problems or disproportionate complexity, stop patching. Rethink the
+  approach using `trailmix-lean-code`. Decision rights and escalation rules still apply.
+  After fixes, assess the whole result: **Knowing all valid findings, would we still choose
+  this implementation if starting from scratch?** Choose the simplest correct in-scope fix,
+  verify each id, update affected docs and refresh verification. Dispute only with a
+  technical reason.
 - **Re-review:** HIGH and `stop` fixes always require delta review. So do MEDIUM fixes that
   change behavior or contracts, risk regressions or leave doubt about the fix or proof.
   A mechanical, low-risk MEDIUM needs only green gates. Ignore line count. Batch required

@@ -20,6 +20,10 @@ for its own sake.
 
 No abstraction, config, or options nobody asked for. No speculative generality.
 
+Before adding guards, flags, wrappers or special cases, try subtracting from your change.
+Within scope, simplify state or put the rule with its owner so invalid states can't arise.
+Preserve required behavior and safety guarantees.
+
 ## Surgical changes
 Every changed line traces to the request.
 - Match the file's existing style, even where you'd do it differently. No reformatting, no
