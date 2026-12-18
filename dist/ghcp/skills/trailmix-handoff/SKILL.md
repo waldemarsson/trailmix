@@ -14,7 +14,7 @@ Copilot CLI doesn't re-inject the always-on core (Security included) after compa
 
 ## Write the report — `.trailmix/trail/<slug>/report.md`
 Scaffold with `trail.mjs new <slug> report` (see `trailmix-trailhead/refs/trail-metadata.md`) and
-fill the body from `refs/report-template.md` and fresh `git diff` facts. Summarize the brief's
+fill the body from `refs/report-template.md` and the current changes. Summarize the brief's
 `## Build notes` → **Evidence**; don't copy the work log.
 Leave empty sections out. Preserve pending ids on resume. State only `measured` claims as fact (see
 `trailmix-build/refs/verification.md`). Separate:
@@ -23,8 +23,9 @@ Leave empty sections out. Preserve pending ids on resume. State only `measured` 
   business rules) blocks. So does missing bug reproduction, late-test proof or required
   re-review. Give every blocker an id and state its impact. Register with
   `trail.mjs findings <report.md> H1 M2 …`; reuse ids, assigning free M ids for proof gaps.
-- **Verification limitations:** other `inferred` or `unverified` claims, permitted CI deferrals
-  and missed reds for passing feature tests the reviewer confirms would fail without the change.
+- **Verification limitations:** other missing direct evidence, `inferred` or `unverified`
+  claims, permitted CI deferrals and missed reds for passing feature tests the reviewer
+  confirms would fail without the change.
   Say what's missing, why and how to check it. No id or decision required.
 - **Informational:** count auto-fixes; list optional LOWs, out-of-scope suggestions and
   pre-existing issues without registering them.
@@ -42,7 +43,8 @@ Don't make the human open the report to learn what to look at. Show:
 
 When ready for acceptance in git, offer an explicit alternative to accepting only:
 `accept and commit, push, open draft PR`. Name the branch, warn on the default branch, and
-flag `mixed` files (their earlier edits would be included). Offer only available actions.
+flag `mixed` files (their earlier edits would be included). Offer only available actions;
+check each separately, including remote and authentication where needed.
 Plain acceptance authorizes none of them. Don't repeat the offer after acceptance.
 
 ## Follow-up loop
@@ -67,9 +69,9 @@ acceptance.
   `trail.mjs finding <report.md> <id> open`; require fresh acknowledgment.
 - **Close:** on acceptance with no unacknowledged blockers, record `accepted with risk`
   and the relevant ids instead of `ready` if risks remain. Run `trail.mjs approve <report.md>`.
-  Only perform explicitly requested git or PR actions, subject to repo rules and required
-  permissions. Commit only the report's
+  Each git or PR action needs an explicit request and all required permissions; none implies
+  another. Follow repo rules and report unavailable prerequisites. Commit only the report's
   **Changes** and **Docs**, never a recorded pre-existing file the report doesn't flag as mixed,
   and `.trailmix/trail/<slug>/` only if the repo doesn't gitignore it. Message from the report's
   **Result**, PR body from the report; the human's own commit/PR rules (signing, templates,
-  attribution) win. No remote, no `gh`, or `gh` unauthenticated → offer the commit only.
+  attribution) win.

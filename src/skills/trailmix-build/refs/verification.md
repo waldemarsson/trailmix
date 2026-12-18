@@ -4,9 +4,10 @@ If you didn't run it after the last code change, you can't say it passes.
 
 1. **Tests** — fast suites in full, fresh; slow suites below. Give counts (`34/34 passed`).
 2. **Build / lint** — each that exists; exit 0.
-3. **Each acceptance criterion** — against real behavior; passing tests don't prove every
-   requirement.
-4. **Bug fixes** — red-green: the test fails without the fix and passes with it.
+3. **Each acceptance criterion** — exercise the consumer's interface. A test that observes
+   the required result there suffices. A passing mock or build alone doesn't prove a real
+   interaction. If direct proof is unavailable, record what's missing, why and how to check it.
+4. **Bug fixes** — the regression test fails on the reported symptom and passes with the fix.
 
 A gate fails: fix it, or report the real status. Record results in the brief's **Evidence**,
 one `ACn → met | gap` line per criterion. A known unmet criterion is a gap; label the strength
@@ -28,7 +29,7 @@ A failed check blocks. If a full run is required but unavailable, report the blo
 ## Red first
 Every new or changed test covering *new* behavior fails before its code exists. Refactor and
 characterization tests, which pin existing behavior, are exempt.
-- Run only that task's new tests (a file or name filter), never the full suite. Record
+- Isolate the current behavior for the red run. Record
   red: `<test>` → failed (`<cmd>`) · measured.
 - The failure must be the assertion. A compile, import, or missing-symbol error proves nothing:
   add a stub that compiles and re-run.

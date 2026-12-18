@@ -66,25 +66,17 @@ hand; the rules here are the spec it implements.
 
 ## The helper — `refs/trail.mjs`
 
-Every frontmatter operation goes through this zero-dependency Node helper, never a hand edit:
+Use this zero-dependency Node helper for every frontmatter operation when available:
 you name an *intent* (`approve`, `new … brief`) and it owns the vocabulary. It enforces no
 workflow rules — even `status` only reports. You decide when to act.
 
 Command surface: `new` · `approve`/`reopen`/`drop` · `delete` · `branch` · `tasks`/`task-done` ·
 `findings`/`finding` · `read` · `check` · `status`.
 
-**Resolve the helper's path once, then reuse it.** The examples below write `"$TRAIL"` for the
-resolved script path — substitute the real path (shell state doesn't persist between tool
-calls, so set it inline or paste the literal). Resolution order:
-0. **The `Helper:` line in the loaded waypoint skill.** Claude Code substitutes the real path
-   there; use it and skip the rest.
-1. **The loaded skill's base directory.** Every skill loads with a `Base directory for this
-   skill: <path>` line. From trailhead's base dir the helper is `<base>/refs/trail.mjs`;
-   from a sibling waypoint skill's base dir it's `<base>/../trailhead/refs/trail.mjs`.
-2. `$CLAUDE_PLUGIN_ROOT` / `$PLUGIN_ROOT` + `/skills/trailhead/refs/trail.mjs` — only
-   where the host actually sets them (hook commands do; the interactive tool shell usually does
-   **not** — never assume, check first).
-3. Neither resolvable, or no `node`: use the zero-dep fallback below.
+**Resolve the helper once.** Substitute its actual path for `"$TRAIL"` in the examples.
+Use the `Helper:` path supplied by Claude Code when available.
+To resolve from the loaded skill's base directory, use `refs/trail.mjs` from trailhead
+or `../trailhead/refs/trail.mjs` from a sibling waypoint.
 
 **Scaffold** a new artifact — writes a correct frontmatter block (slug, today's dates, `kind`,
 initial `status: draft`, the right `waypoint`) so none of that is hand-typed, then you fill the
@@ -151,17 +143,11 @@ run it after a hand-edit fallback. No args = all trails:
 node "$TRAIL" check
 ```
 
-**Zero-dep fallback.** If the helper path can't be resolved or `node` isn't available (e.g. some
-GHCP shells), fall back: for **read**, one awk pass; for a **transition**, hand-edit the field
-per the status schema above (the one path where the value is typed by hand — get it right).
-The helper itself is portable Node, but these examples are POSIX — on Windows (GHCP PowerShell)
-invoke `node` with the backslash path, and read frontmatter with your file tools instead of awk.
-Guard the awk glob first (with no trails the `*` stays literal and awk errors):
-```sh
-ls -d .trailmix/trail/*/ >/dev/null 2>&1 || { echo "no trails yet"; exit 0; }
-awk 'FNR==1{fm=0} FNR==1&&$0=="---"{fm=1;next} fm&&$0=="---"{fm=0;next} fm{print FILENAME": "$0}' \
-  .trailmix/trail/*/*.md          # or trail/<slug>/*.md for one trail
-```
+**Fallback only if the path can't be resolved or Node is unavailable.** Report helper errors
+or rejections; never bypass them. For status, read frontmatter only and derive as above;
+no artifacts means no trails. For writes, edit by hand per the schema and operation rules,
+including `updated`.
+Never overwrite an artifact or reset progress outside `reopen`. Run `check` when available.
 
 Load an artifact *body* only for the waypoint you're actually resuming into. If frontmatter
 looks stale or contradicts a body you did read (e.g. counts), trust the body and re-derive.

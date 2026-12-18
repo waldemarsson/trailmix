@@ -122,9 +122,10 @@ open questions or edge cases, design choices, multi-module or public-contract ch
 migrations, security-sensitive code, or serious consequences if wrong, even in a single line.
 The brief scales to the work. Unsure → ask the human in
 one line with a recommendation.
-A defect in existing behavior is a **bug** brief (`kind: bug`, repro steps, expected vs actual —
-`trailmix-discuss/refs/bug-template.md`); build's first task is the red test, failing before
-any fix exists.
+A defect on a trail gets a **bug** brief (`kind: bug`, repro steps, expected vs actual —
+`trailmix-discuss/refs/bug-template.md`); T1 starts with the failing repro and stays open
+through the fix. On or off a trail, isolate the exact symptom, test a shared premise after
+two failed fixes and stop for a diagnostic question after three.
 
 Artifacts live in the target project at: `.trailmix/trail/<feature-slug>/`.
 
@@ -157,7 +158,8 @@ proposal: `defaults, go` signs off only if it stays unchanged. A plain answer is
 trailmix never stashes or commits on its own.
 
 **Build** runs without the human. Planning appends to the brief (no separate plan artifact, no
-re-approval). The model that writes the plan carries it out: build implements, fixes findings,
+re-approval). Register tasks in dependency order so the first open task is safe to resume.
+Independent work can run in any order. The model that writes the plan carries it out: build implements, fixes findings,
 and writes docs in its own loop, so nothing is lost in plan→executor or
 reviewer→orchestrator→implementer handoffs ([when to fold subagents into the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)).
 Implementation therefore runs on the session's model, not a pinned one. The implementer and
@@ -166,9 +168,10 @@ keeps its notes in an **Evidence** entry in the brief's build notes, which survi
 resume; the report summarizes it. Gate, red, and AC lines carry a claim label (`measured`,
 `inferred`, `unverified`) so only fresh results are stated as fact. Fast suites and required checks
 run in full. Slow suites can be scoped locally only for isolated, known impact with confirmed full
-CI coverage; new, changed and affected tests still run locally. Tests for new behavior
-are written first and must fail on their assertion before the code exists, and review flags tests
-that can't fail; together they keep vacuous tests out. Code is never reverted to get a red run. This
+CI coverage; new, changed and affected tests still run locally. Each new behavior gets a
+vertical slice: failing assertion, then minimal implementation. Review flags vacuous tests
+and proxy checks presented as proof of the consumer's actual experience. A test observing
+the required result at that interface suffices. Code is never reverted to get a red run. This
 stays prose: `trail.mjs` records no gate runs, because nothing yet shows build misreporting a pass.
 Clear in-scope HIGHs and MEDIUMs are auto-fixed while fixes converge, with a hard round ceiling;
 LOWs are informational, not work orders. Count routine fixes rather than recording each one.
@@ -201,17 +204,18 @@ Follow-ups repeat affected docs checks and build's delta review rules. In chat, 
 blocked requires explicit acknowledgment of each remaining risk. Record it in the report as
 `wont-fix`, not `fixed`, without changing the evidence. This is an agent rule, not a new gate
 in `trail.mjs` or Herdr. The human can explicitly
-request commit/push/draft PR alongside acceptance; acceptance alone never authorizes them.
+request commit/push/draft PR alongside acceptance. Availability and permission are separate
+for each action; acceptance alone never authorizes them.
 
 **Trail metadata & resume.** At most two artifacts with minimal frontmatter; only the fields
-that can't be derived (`status`, `tasks`, `findings`, `branch`) are stored. Every read and
-transition goes through `trailmix-trailhead/refs/trail.mjs`, a zero-dep Node helper, so the LLM
-never hand-edits YAML or types a status it could misspell: it names an intent and the helper owns
-the vocabulary. The helper is a **pure data tool** — no gates, no enforced ordering, no state
+that can't be derived (`status`, `tasks`, `findings`, `branch`) are stored. Reads and transitions
+use `trailmix-trailhead/refs/trail.mjs`, a zero-dep Node helper: the agent names an intent
+and the helper owns the vocabulary. It's a **pure data tool** — no gates, no enforced ordering, no state
 machine — and it's invoked by path inside the installed plugin, not put on PATH, so it isn't a
 `trailmix` CLI. On CC the skills name it via `${CLAUDE_PLUGIN_ROOT}`; elsewhere it resolves from
-the skill's base directory, since plugin-root env vars aren't set for the model's tool shell.
-Without `node` it falls back to an awk read and hand-edits. Schema, ops, and the resume
+the skill's base directory. Only an unresolved path or missing Node permits the fallback:
+read frontmatter only and preserve the schema on edits. Never bypass a rejection.
+Schema, ops, and the resume
 derivation: `trailmix-trailhead/refs/trail-metadata.md`. Trails from the old five-waypoint
 layout are not supported.
 

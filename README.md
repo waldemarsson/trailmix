@@ -32,11 +32,14 @@ No trail is the default. Low-risk, localized work with unambiguous intent (a cle
 config, docs, tests) and read-only questions skip it entirely; when it's unclear, the agent asks.
 A trail is for open questions, security-sensitive work, changes across modules, contracts or data,
 or serious consequences if wrong. A one-line rounding change that affects invoices qualifies.
-A defect gets a bug brief and a failing test before any fix.
+A defect on a trail gets a bug brief. With or without a trail, fixes start with a failing test
+of the exact symptom. After two failed fixes the agent tests any shared assumption before
+trying again. After three it stops and asks.
 
 The brief starts with the outcome and observable acceptance criteria, just like the sign-off
 proposal. Decisions, boundaries and context follow only where needed. Build appends its notes
-after approval.
+after approval. It chooses tools and the order of independent work, developing one observable
+behavior at a time. It checks the interface the consumer uses and discloses missing direct proof.
 
 If a small fix reveals greater risk, the agent pauses and reroutes before expanding scope.
 For routine trails with a clean tree, `defaults, go` can answer the last

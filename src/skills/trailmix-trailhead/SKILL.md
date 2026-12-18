@@ -51,9 +51,9 @@ Pull each waypoint skill when you reach it — don't preload them all.
 A trail survives a fresh session. If a `.trailmix/trail/<slug>/` already exists for this work — or
 the human says "resume `<slug>`" — pick it up instead of starting over:
 1. Load `refs/trail-metadata.md`; run `trail.mjs status .trailmix/trail/<slug>` to get the
-   **derived** resume point (state + next waypoint) from frontmatter only — no bodies, and no
-   hand-derivation. (Use `trail.mjs read …/<slug>/*.md` for the raw fields; awk fallback if the
-   helper can't run.)
+   **derived** resume point (state + next waypoint) from frontmatter only. Use
+   `trail.mjs read …/<slug>/*.md` for raw fields. If the helper is unavailable, follow the
+   fallback in that reference.
 2. The reported `next` is where to land: `discuss` or `discuss (awaiting sign-off)` means discuss
    (write or finish the brief, then the digest); `build (…)` means continue building at the
    named step; `handoff (awaiting review…)` means the follow-up loop; `—` (done or dropped) means

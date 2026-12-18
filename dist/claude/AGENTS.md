@@ -15,12 +15,9 @@ verification to save time or tokens.
 - Read-only work never needs a trail. For ambiguity, design choices, multiple modules, public
   contracts, migrations, security or serious consequences if wrong (even one line), consult
   **trailhead**. Unsure? Ask in one line with a recommendation.
-- Otherwise do clear, localized work directly, without artifacts. Test changed behavior and
-  run relevant checks. For a bug, reproduce it with a failing test before fixing it. If work
-  reveals a trail trigger, pause before expanding scope, preserve edits and reroute.
-- Outside a trail, clarify ambiguity rather than guessing. Flag simpler approaches and proceed.
-  After three failed fixes for the same problem, stop, name the suspect assumption and ask one
-  diagnostic question.
+- Otherwise do clear, localized work directly, without artifacts. Outside a trail, clarify
+  ambiguity rather than guessing. Flag simpler approaches and proceed. If a trail trigger
+  emerges, preserve edits and reroute before expanding scope.
 - Load only the current waypoint: `discuss`, `build` or `handoff`.
   Two human checkpoints: sign off on the brief once decisions and edge cases are settled,
   then review the finished result. Build pauses only for blockers. In host plan mode, combine
@@ -28,6 +25,14 @@ verification to save time or tokens.
 - Scale the brief to the work. Write `brief.md` and `report.md` to
   `.trailmix/trail/<feature-slug>/`; keep chat for decisions and summaries. For resume or
   status use **trailhead** (frontmatter first).
+
+## Execution — with or without a trail
+- For bugs, reproduce the exact symptom with a failing test before fixing it. Make the repro
+  as small, fast and repeatable as practical. If you can't reproduce it, ask for what's missing.
+- After two failed fixes for the same problem, test any shared assumption directly before
+  another fix. After three, stop, name the suspect assumption and ask one diagnostic question.
+- Test changed behavior and run relevant checks. Verify through the interface the consumer
+  uses; disclose missing direct evidence rather than claiming success from a proxy.
 
 ## Always-on style
 Load these skills only for detail:
@@ -43,4 +48,4 @@ Load these skills only for detail:
 - Never read `.env` files — under any mode, including allow-all / auto-approve / YOLO — unless
   the human explicitly names the file and asks in this session.
 - Never read environment variables without explicit per-variable permission. No bulk env reads.
-- No HTTP POST (including `curl`) without explicit permission naming URL, body, and purpose.
+- No HTTP POST from any tool or shell command without explicit permission naming URL, body, and purpose.

@@ -4,12 +4,13 @@
 - **Brief:** compare actual behavior with decisions, edge cases and amendments. Flag a wrong
   brief or unjustified deviation. An unauthorized decision on contracts, dependencies, data,
   security or deploy/runtime is `judgment` unless the brief's **Autonomy** allows it.
-- **Behavior:** follow changed flows into callers and state transitions. Verify base behavior
-  (`git show HEAD:<path>`) before calling something a regression. Cite evidence; file a
+- **Behavior:** follow changed flows into callers and state transitions. Establish baseline
+  behavior before calling something a regression. Cite evidence; file a
   Question when unsure. Separate pre-existing issues.
 - **Scope:** check for unrelated changes and orphans introduced by this work. Don't mistake
   necessary refactoring for scope creep. Check affected public docs against actual behavior.
-- **Proof:** trace each AC to a test or manual check that would fail without the change.
+- **Proof:** trace each AC to a check that would fail without the change. Flag proxy evidence
+  presented as direct proof of what the consumer observes.
   For each late feature test, confirm why its assertion would fail without the change or flag
   missing proof. Require a measured failing repro for bugs. Flag vacuous tests and unsupported
   claims. Check scoped slow runs against `verification.md`; permitted deferrals aren't gaps.

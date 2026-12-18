@@ -107,7 +107,7 @@ correction that opens new unknowns gets a clarify round first.
 else `main`/`master` if present, else the current branch.
 - **Branch:** on the default branch or a detached HEAD, propose one, named per the repo's
   instructions, else its recent branches' convention, else `trail/<slug>`; if taken, propose
-  `<name>-2`. On any other branch, stay. Sign-off creates it (`git switch -c`); "no branch" keeps
+  `<name>-2`. On any other branch, stay. Sign-off creates the proposed branch; "no branch" keeps
   the current one, even the default. Record the work's branch: `trail.mjs branch <brief.md> <name>`;
   on a detached HEAD with no new branch, record nothing (never `HEAD` or a SHA).
 - **Dirty tree** (ignoring `.trailmix/`): flag it and recommend commit or stash first; never do

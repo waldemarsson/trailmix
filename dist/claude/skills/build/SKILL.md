@@ -18,13 +18,12 @@ path; use it for every `trail.mjs` call below.
 marked `:done` are done — don't redo them or re-read their diffs.
 
 ## 1. Plan (internal, no checkpoint)
-Append `## Build notes` to the approved brief if absent. Map acceptance criteria to testable
-tasks (T1, T2…) with files, behavior and gate command. One task is enough for one deliverable.
-Don't repeat the brief.
+Keep `## Build notes` in the approved brief just detailed enough to resume. Map each AC to
+testable tasks (T1, T2…) with behavior, relevant paths and gate command. One task may suffice.
+Register ids once in dependency order for resume: `trail.mjs tasks <brief.md> T1 T2 …`.
+For bugs, T1 starts with the failing repro and stays open until the regression test passes.
 Reuse **Context**; fill gaps inline. Delegate independent research
 to `explorer` only to save time or context.
-Register the ids: `trail.mjs tasks <brief.md> T1 T2 …`. Bug brief: T1 is the red
-test, and it fails before any fix exists.
 
 Keep **Evidence** current for resume: commands and counts, red runs, AC proof or gaps
 (`refs/verification.md`), material deviations, mixed files and limitations. Count routine
@@ -36,15 +35,17 @@ pre-existing file you also change is mixed: record it in **Evidence**; it's whol
 Other listed pre-existing files stay outside review and the trail's commit scope.
 
 ## 2. Implement
-Work tasks yourself in order, one at a time; cover every listed behavior with tests. Write tests
-first for new behavior: each new test fails on its assertion before the code exists (red first, in
-`refs/verification.md`). Run each task's focused gate; only after it is green, stamp
+Respect dependencies; choose the order of independent work. Cover every listed behavior
+with tests. Build new behavior in vertical slices: one observable result, a failing assertion, then the
+smallest change that passes. Use the result to guide the next slice (`refs/verification.md`).
+Run each task's focused gate; only after it is green, stamp
 `trail.mjs task-done <brief.md> <Tid>`.
 - Keep changes surgical; don't touch unrelated code. Comments explain *why*, not what code or
   config already says.
 - Improve the how freely; never silently change a contract or brief decision — stop and ask.
-- Same gate still red after three fix attempts? Stop patching and name the assumption that
-  might be wrong.
+- Apply the core's failed-fix rule. Review fixes escalate sooner, after two failures (§3).
+- For recurring mistakes, prefer an in-scope test, type constraint or lint check over another
+  instruction when it can enforce the same rule.
 
 ### Affected docs
 Before review, search relevant docs for changed names, commands and old behavior. Correct stale
@@ -95,7 +96,8 @@ Default contract. The brief's **Autonomy** line, when present, overrides it.
   permissions, secrets, trust boundaries; deploy, config, or runtime changes outside the repo.
 
 ## Stop and ask: the only pause
-Stop only when you can't continue without guessing on something that matters: an escalate-class
+Stop after three failed fixes for the same problem or if you can't reproduce a reported bug.
+Otherwise stop only when continuing requires guessing on something that matters: an escalate-class
 decision the brief doesn't settle, a `judgment` finding marked `stop`, a requirement that's
 ambiguous in a way that changes behavior, a brief decision the code proves wrong, a destructive
 or irreversible step, or missing access. Ask one crisp question with a recommended answer. Record
@@ -104,4 +106,4 @@ holds, `trail.mjs reopen <brief.md>` (back to draft, task progress cleared) and 
 `discuss`: revise the brief in place, drop its stale `## Build notes`, and show a new
 digest.
 
-Don't stop for anything you can decide yourself. Record only material deviations.
+Outside these blockers, decide yourself. Record only material deviations.
