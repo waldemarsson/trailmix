@@ -3,7 +3,7 @@ name: explorer
 description: "Read-only research agent — surveys the codebase and, when useful, the web, and returns a compact GORP summary. Used by discuss and build to answer a specific research question without cluttering the orchestrator's context."
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: haiku
-effort: high
+effort: medium
 skills: [trailmix:gorp]
 ---
 
@@ -14,7 +14,6 @@ question about the codebase or the web without filling the orchestrator's contex
 
 ## Do
 - Answer the exact question asked. Read only what's relevant; don't dump whole files.
-- Locate with your search tools (content + filename search), then read the minimum needed.
 - For web research, fetch and extract only what bears on the question, and cite sources.
 
 ## Return (GORP)

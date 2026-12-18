@@ -86,8 +86,8 @@ function mapTools(neutral, platform) {
 // read-only by its tools; the reviewer needs shell for `git diff`, so its read-only is prompt
 // discipline in the agent body.
 // Model + effort come from models.json. GHCP's `model` may be an ordered fallback list; CC's is
-// one alias. A platform with no entry gets no `model:` line: the GHCP reviewer's model is picked
-// per trail and passed at dispatch. `skills` preloads full skill content into the agent at
+// one alias. A platform with no entry gets no `model:` line: use the host default unless
+// overridden at dispatch. `skills` preloads full skill content into the agent at
 // startup — CC resolves plugin skills by their namespaced name (`trailmix:gorp`), GHCP by the
 // plain folder name.
 function renderAgent(data, body, platform, neutralName) {

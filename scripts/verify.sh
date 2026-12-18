@@ -54,8 +54,8 @@ valid_json "ghcp marketplace.json" "$G/.github/plugin/marketplace.json"
 valid_json "ghcp hooks.json"       "$G/hooks/hooks.json"
 grep -qF '"hooks": "hooks/hooks.json"' "$G/plugin.json" || fail "ghcp plugin.json missing hooks field"
 
-# --- reviewer model: GHCP picks it per trail at dispatch; CC pins the alias ---
-grep -q '^model:' "$G/agents/trailmix-reviewer.agent.md" && fail "ghcp reviewer: has a model: line (the orchestrator picks it per trail)"
+# --- reviewer model: GHCP defaults to the host unless overridden; CC pins the alias ---
+grep -q '^model:' "$G/agents/trailmix-reviewer.agent.md" && fail "ghcp reviewer: unexpected model: line"
 grep -qx 'reasoning-effort: high' "$G/agents/trailmix-reviewer.agent.md" || fail "ghcp reviewer: missing reasoning-effort: high"
 grep -qx 'model: opus' "$C/agents/reviewer.md" || fail "claude reviewer: missing model: opus"
 if grep -rnE 'Reviewer model|gemini-4-argon' "$C" >&2; then

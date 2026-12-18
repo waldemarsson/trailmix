@@ -22,7 +22,7 @@ Both CLIs share enough primitives that the methodology can be authored once:
 |---|---|---|---|
 | **Skills** (`SKILL.md`, open standard) | `skills/` (plugin root, auto-namespaced) | `skills/` (plugin root, flat) | author once, ship to both |
 | Custom agents | `agents/*.md` | `agents/*.agent.md` | generate per platform |
-| Per-agent model + effort | alias (`sonnet/haiku…`) + `effort` | ordered model fallback list, or none (picked at dispatch) + `reasoning-effort` | map per agent name |
+| Per-agent model + effort | alias (`sonnet/haiku…`) + `effort` | ordered fallback list or host default + `reasoning-effort` | map per agent name |
 | Tool names | `Read/Edit/Grep/Bash…` | `read/edit/search/execute…` (aliases) | map from neutral alias |
 | Skill preload in agents | `skills:` (plugin-scoped `trailmix:gorp`) | `skills:` (`trailmix-gorp`) | from neutral agent `skills` |
 | JIT skill loading | yes | yes | core of the token strategy |
@@ -116,62 +116,80 @@ machine. Human attention goes to two places: clearing uncertainty **before** bui
 reviewing the result **after** it (plus the PR review downstream). Build runs on its own in
 between.
 
-Sizing is binary and defaults to **no trail**: read-only work, and localized changes with
+Sizing is binary and defaults to **no trail**: read-only work, and low-risk localized changes with
 unambiguous intent (a clear fix, a rename, config, docs, tests), just get done. **Trail** is for
 open questions or edge cases, design choices, multi-module or public-contract changes,
-migrations, or security-sensitive code; the brief scales to the work. Unsure → ask the human in
+migrations, security-sensitive code, or serious consequences if wrong, even in a single line.
+The brief scales to the work. Unsure → ask the human in
 one line with a recommendation.
-A defect in existing behavior is a **bug** brief (`kind: bug`, repro steps, expected vs actual —
-`trailmix-discuss/refs/bug-template.md`); build's first task is the red test, failing before
-any fix exists.
+A defect on a trail gets a **bug** brief (`kind: bug`, repro steps, expected vs actual —
+`trailmix-discuss/refs/bug-template.md`); T1 starts with the failing repro and stays open
+through the fix. On or off a trail, isolate the exact symptom, test a shared premise after
+two failed fixes and stop for a diagnostic question after three.
 
 Artifacts live in the target project at: `.trailmix/trail/<feature-slug>/`.
 
 | # | Waypoint (skill) | Does | Subagent / model tier | Human | Artifact |
 |---|---|---|---|---|---|
 | 0 | **trailmix-trailhead** | Detect "we're building something", size it, name the slug, route; resume/status | main | — | — |
-| 1 | **trailmix-discuss** | Parallel research first, then batched numbered clarify rounds (each question with a recommended default) until nothing that changes behavior, scope, or a contract is open | **trailmix-explorer** (cheap), in parallel | answers rounds; signs off on a short digest in chat that lists every consequential decision and every assumption | `brief.md` |
-| 2 | **trailmix-build** | Autonomous: plan tasks into the brief's `## Build notes`, implement TDD, self-review, fix, update docs — all inline except review | main; **trailmix-reviewer** (read-only) | none, unless blocked | code + tests + docs (git diff) |
+| 1 | **trailmix-discuss** | Research inline, delegate when useful, ask batched questions with defaults, challenge risky briefs | main; **trailmix-explorer** for independent work, **trailmix-reviewer** for challenges | answers rounds; signs off on the digest of decisions and assumptions | `brief.md` |
+| 2 | **trailmix-build** | Plan tasks into `## Build notes`, implement TDD, update affected docs, review and fix | main; **trailmix-reviewer** (read-only) | none, unless blocked | code + tests + affected docs (git diff) |
 | 3 | **trailmix-handoff** | Write the report, surface it in chat, run the follow-up loop until accepted | main; **trailmix-reviewer** for delta re-review | reviews the diff, picks follow-ups, accepts | `report.md` |
 
 The skills are the spec; this section records why they're shaped this way. Read the skill for
 the rules.
 
-**Discuss** carries the most weight because build is autonomous: anything left open becomes a guess,
-and a wrong guess costs a rebuild. So research runs first (never ask what code can answer), clarify
-rounds batch questions with recommended defaults so the human can answer in one line, and the
-reviewer challenges the brief in read-only brief mode before sign-off. A question with a cited
+Follow the [goals in priority order](../README.md#goals-in-priority-order). Reduce interruptions
+and execution cost only when intent and correctness are protected. Reassess scope as evidence
+changes: a no-trail fix that exposes a contract change stops for routing before further edits.
+
+**Discuss** settles consequential decisions and leaves reversible implementation details to build.
+Research runs first; batch questions with recommended defaults. Ask about
+preferences only for consequential choices. The reviewer challenges briefs involving public
+contracts, migrations, security, cross-module design or significant risk from complexity or
+consequences. A question with a cited
 source, a cheap reversal, and no escalate-class reach isn't asked: it becomes a listed **Assumed**
 item the digest shows for override. The guard is structural (source required, escalate-class
-excluded, brief mode audits the list), never self-rated confidence, because a round trip saved isn't
-worth a wrong guess. The checkpoint is a short chat digest, not a document read, so it must surface
-every consequential decision. Git setup (branch, dirty tree) is settled at the same checkpoint so
-build never has to pause for it; trailmix never stashes or commits on its own.
+excluded, discuss always checks the list), never self-rated confidence, because a round trip saved isn't
+worth a wrong guess. Every digest starts with the intended outcome and observable success criteria,
+then surfaces consequential decisions. Git setup (branch, dirty tree) is settled at the same checkpoint so
+build never has to pause for it. On a clean, routine trail the last questions can include the
+proposal: `defaults, go` signs off only if it stays unchanged. A plain answer isn't approval.
+trailmix never stashes or commits on its own.
 
 **Build** runs without the human. Planning appends to the brief (no separate plan artifact, no
-re-approval). The model that writes the plan carries it out: build implements, fixes findings,
+re-approval). Register tasks in dependency order so the first open task is safe to resume.
+Independent work can run in any order. The model that writes the plan carries it out: build implements, fixes findings,
 and writes docs in its own loop, so nothing is lost in plan→executor or
 reviewer→orchestrator→implementer handoffs ([when to fold subagents into the main loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)).
 Implementation therefore runs on the session's model, not a pinned one. The implementer and
 documenter agents were folded in; the documenter's input was just the brief and the diff. Build
 keeps its notes in an **Evidence** entry in the brief's build notes, which survives compaction and
-resume; the report summarizes it. Gate, red, and AC lines carry a claim label (`measured`,
-`inferred`, `unverified`) so the report states only what was run after the last code change as fact;
-a non-measured AC is registered as a finding, so it can't be accepted unseen. Tests for new behavior
-are written first and must fail on their assertion before the code exists, and review flags tests
-that can't fail; together they keep vacuous tests out. Code is never reverted to get a red run. This
+resume; the report summarizes it. Keep each unresolved problem's failed-fix count, shared
+assumption and test status there so resuming doesn't reset retry limits. Clear them on resolution.
+Gate, red, and AC lines carry a claim label (`measured`,
+`inferred`, `unverified`) so only fresh results are stated as fact. Fast suites and required checks
+run in full. Slow suites can be scoped locally only for isolated, known impact with confirmed full
+CI coverage; new, changed and affected tests still run locally. Each new behavior gets a
+vertical slice: failing assertion, then minimal implementation. Review flags vacuous tests
+and proxy checks presented as proof of the consumer's actual experience. A test observing
+the required result at that interface suffices. Code is never reverted to get a red run. This
 stays prose: `trail.mjs` records no gate runs, because nothing yet shows build misreporting a pass.
-Self-review findings are auto-fixed while fixes converge, with a hard round ceiling; what needs
-judgment, or a finding build disputes about its own code, goes to the human via the report. Each
-finding has a kind (Defect, Question, Suggestion) beside its severity: a Question is checked
+Clear in-scope HIGHs and MEDIUMs are auto-fixed while fixes converge, with a hard round ceiling;
+LOWs are informational, not work orders. Count routine fixes rather than recording each one.
+Judgment calls and disputes go to the human via the report. HIGHs and MEDIUMs have a kind
+(Defect, Question, Suggestion) beside severity: a Question is checked
 before anything changes, and dropped only with a `file:line` or a run as proof, so a plausible but
-wrong finding costs a lookup, not a fix. A delta re-review runs only where a fix could have broken
-something (HIGH, `stop`, or a MEDIUM fix beyond its flagged lines); first passes find the real
-problems, and confirming a one-line fix costs a pass for little return. A
+wrong finding costs a lookup, not a fix. Delta review covers every HIGH and `stop` fix plus
+MEDIUM fixes that change behavior or contracts, risk regressions or leave uncertainty. A one-line
+change to a comparison can warrant review; a mechanical rename across files may not. A
 default **decision-rights** contract (decide reversible, internal things; escalate contracts,
 dependencies, data, security, deploy) replaces per-decision pauses; a brief's **Autonomy** line
 overrides it. The only pause is stop-and-ask for a real blocker. The round ceiling is a first guess,
-to tune.
+to tune. Build checks for stale guidance and lasting changes before consulting any docs references.
+Review covers affected docs with the code, without a separate docs pass. Review depth scales
+with actual risk, not file count; only high-risk changes or questionable proof warrant rerunning
+a gate in the reviewer.
 
 **Compaction.** A long build fills the main context and the host compacts it. Task progress
 (`task-done` stamps) and **Evidence** are on disk, so the loop continues from the brief. GHCP
@@ -179,19 +197,30 @@ fires no hook after compaction, so the always-on core (Security included) drops 
 handoff re-read the bundled `AGENTS.md` after one. A fallback implementer subagent was rejected:
 "context is heavy" isn't measurable, and its handoff is as lossy as a compaction.
 
-**Handoff** shows the human the result, not documents about it: verdict, what needs their call,
-how to try it. Follow-ups run inline with build's delta re-review. Acceptance
-optionally ends in commit/push/draft PR, opt-in and scoped to the trail's own files.
+**Handoff** shows the verdict, decisions, verification limitations and how to try it. A known
+unmet criterion (`gap`) blocks; an inconclusive one (`unknown`) doesn't block by itself. Missing
+required checks, explicit proof or evidence for high-risk behavior blocks and gets a finding id.
+Other unmeasured claims and permitted CI deferrals stay visible without inflating the decision
+count. A missed red for a feature test is a limitation if it passes and the reviewer confirms
+it would fail without the change. Missing proof or a missing bug repro still blocks.
+Follow-ups repeat affected docs checks and build's delta review rules. Finding ids stay
+reserved even after closure: registration preserves state, so a different issue needs a new id
+and a recurring one needs explicit reopening. In chat, approval while blocked requires explicit
+acknowledgment of each remaining risk. Record it in the report as `wont-fix`, not `fixed`,
+without changing the evidence. This is an agent rule, not a new gate
+in `trail.mjs` or Herdr. The human can explicitly
+request commit/push/draft PR alongside acceptance. Availability and permission are separate
+for each action; acceptance alone never authorizes them.
 
 **Trail metadata & resume.** At most two artifacts with minimal frontmatter; only the fields
-that can't be derived (`status`, `tasks`, `findings`, `branch`) are stored. Every read and
-transition goes through `trailmix-trailhead/refs/trail.mjs`, a zero-dep Node helper, so the LLM
-never hand-edits YAML or types a status it could misspell: it names an intent and the helper owns
-the vocabulary. The helper is a **pure data tool** — no gates, no enforced ordering, no state
+that can't be derived (`status`, `tasks`, `findings`, `branch`) are stored. Reads and transitions
+use `trailmix-trailhead/refs/trail.mjs`, a zero-dep Node helper: the agent names an intent
+and the helper owns the vocabulary. It's a **pure data tool** — no gates, no enforced ordering, no state
 machine — and it's invoked by path inside the installed plugin, not put on PATH, so it isn't a
 `trailmix` CLI. On CC the skills name it via `${CLAUDE_PLUGIN_ROOT}`; elsewhere it resolves from
-the skill's base directory, since plugin-root env vars aren't set for the model's tool shell.
-Without `node` it falls back to an awk read and hand-edits. Schema, ops, and the resume
+the skill's base directory. Only an unresolved path or missing Node permits the fallback:
+read frontmatter only and preserve the schema on edits. Never bypass a rejection.
+Schema, ops, and the resume
 derivation: `trailmix-trailhead/refs/trail-metadata.md`. Trails from the old five-waypoint
 layout are not supported.
 
@@ -207,20 +236,17 @@ verbatim.
 | Agent | Role | Tools (neutral) | Isolation |
 |---|---|---|---|
 | **trailmix-explorer** | Read codebase + web research, summarize | read, search, web | read-only |
-| **trailmix-reviewer** | Senior self-review vs the brief; findings + verdict to the orchestrator. Brief mode: challenges the brief for gaps before the digest | read, search, shell | **read-only (discipline)** |
+| **trailmix-reviewer** | Independent review vs the brief; findings and proof gaps to the orchestrator. Brief mode: challenges risky briefs before the digest | read, search, shell | **read-only (discipline)** |
 
-Dispatch a subagent only when its work is split by context: independent research paths in
-parallel (explorer) or fresh-context verification (reviewer). Everything else stays in the main
+Dispatch a subagent for independent research that saves time or context (explorer, medium effort)
+or fresh-context verification (reviewer). Everything else stays in the main
 loop; add an agent back only when a measured run shows the single loop degrading.
 
-Models and effort per agent: `build/maps/models.json`. On GHCP the reviewer has no pinned model:
-discuss picks one per trail from a vendor other than the orchestrator's, records it in the brief's
-**Reviewer model** line, and every reviewer dispatch passes it as the `task` tool's `model`
-(undocumented, observed on Copilot CLI v1.0.83). Review on another vendor catches blind spots the
-implementer's own model shares; keeping the choice in the brief makes it visible at sign-off and
-stable across resume. A model the account can't use falls back silently to the session's, so the
-report names the requested model, never a served one. CC offers only Claude models, so its
-reviewer stays `opus`.
+Models and effort per agent: `build/maps/models.json`. On GHCP the reviewer uses the host
+default. A fresh context doesn't guarantee another vendor. To opt in, name a reviewer model in
+the request or brief. Discuss records the override in the brief's **Reviewer model** line; every review
+passes it at dispatch, including on resume. Without that line, omit `model`. The report names
+the requested model, not an unconfirmed served one. CC's reviewer stays `opus`.
 
 Every agent preloads `trailmix-gorp` (`skills:`), so the return contract is in context from the
 first turn. The reviewer's read-only stays prompt discipline: CC documents no command-level
@@ -235,7 +261,7 @@ Neutral agent spec (example shape — model comes from `models.json`, not frontm
 
 ```yaml
 name: trailmix-reviewer
-description: Senior read-only code reviewer — reviews the uncommitted implementation against the brief and returns HIGH/MED/LOW findings with a clear verdict. Never edits anything.
+description: Read-only reviewer — checks implementation against the brief and returns ranked findings.
 tools: [read, search, shell]
 ```
 
@@ -269,7 +295,7 @@ non-negotiable — **lazy ≠ broken.**
 ## 8. Instructions — `AGENTS.md` (bundled reference) + the SessionStart hook (the always-on core)
 
 `src/instructions/AGENTS.md` is the single source for trailmix's always-on conventions —
-bootstrap, style, tool conventions, security — kept tiny, detail pushed into skills (JIT). It is
+bootstrap, style, security — kept tiny, detail pushed into skills (JIT). It is
 copied verbatim into `dist/{claude,ghcp}/AGENTS.md` for humans browsing the installed plugin,
 but **neither CLI auto-loads a file by this name (or `CLAUDE.md`) from inside an installed
 plugin.** There is no standalone installer that would place it at a project/global root either
@@ -289,8 +315,6 @@ injects the core's `## Security` section, verbatim, so the non-negotiable rules 
 that actually read files and run commands. Every hook context stays under CC's 10,000-char cap
 (beyond it Claude only gets a file path + preview); `verify.sh` checks it.
 
-Contents: bootstrap, style defaults, tool conventions, security (which overrides everything).
-
 ---
 
 ## 9. The generator — hiding the differences
@@ -303,8 +327,8 @@ subset (`name`, `description`, `allowed-tools`); there are no per-platform front
 `refs/` copied as-is (JIT).
 
 **Agents:** neutral yaml → CC `<n>.md` and GHCP `<n>.agent.md`, mapping agent name→model +
-effort (`build/maps/models.json` — CC alias + `effort`; GHCP ordered fallback list, or none (picked
-at dispatch), + `reasoning-effort`; see §5), neutral tools→platform tools, and neutral `skills`
+effort (`build/maps/models.json` — CC alias + `effort`; GHCP ordered fallback list or host
+default + `reasoning-effort`; see §5), neutral tools→platform tools, and neutral `skills`
 → preloaded skills (CC plugin-scoped `trailmix:<skill>`).
 
 **Platform-only prose:** `<!-- only:claude -->` / `<!-- only:ghcp -->` … `<!-- /only -->`
@@ -352,9 +376,9 @@ runtime's imports.
 | Lever | Mechanism |
 |---|---|
 | JIT loading | tiny `SKILL.md`; detail in `refs/*.md` loaded only when the skill needs it |
-| Subagents by context only | parallel research and fresh-context review run in subagents; implementation, fixes, and docs stay in the main loop |
+| Subagents by context only | routine research stays inline; delegate independent investigations when useful and use a fresh context for review |
 | Disk over chat | artifacts (`brief.md`, `report.md`) written to `.trailmix/…`; chat gets only the digest and the handoff summary |
-| Cheap-model routing | explorer (read/summarize/websearch) on a cheap model; the reviewer on Claude Code pinned in `build/maps/models.json`, on GHCP picked per trail |
+| Cheap-model routing | explorer on a cheap model; reviewer pinned on Claude Code, host default on GHCP unless overridden |
 | Evidence not logs | GORP: counts + exact commands + one-line findings, hard word caps |
 | Terse + lean defaults | always-on style skills with safety carve-outs |
 | Tool-def deferral | rely on each CLI's native deferred tool loading when >~30 tools |
